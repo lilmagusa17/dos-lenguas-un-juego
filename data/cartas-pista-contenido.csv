@@ -1,0 +1,25 @@
+id,word,answer,illustration,notes
+p-11,ANA,3,nina-saludando,Nombre deletreado con alfabeto manual
+p-12,LUIS,4,nino-saludando,Nombre deletreado con alfabeto manual
+p-13,MARÍA,5,nina-sonriendo,Nombre deletreado con alfabeto manual
+p-14,SARA,4,nina-trenzas,Nombre deletreado con alfabeto manual
+p-15,CAMILO,6,nino-gorra,Nombre deletreado con alfabeto manual
+p-16,EVA,3,nina-lazo,Nombre deletreado con alfabeto manual
+p-17,PEDRO,5,nino-bufanda,Nombre deletreado con alfabeto manual
+p-18,JUAN,4,nino-sonriendo,Nombre deletreado con alfabeto manual
+p-21,SOL,3,sol,Palabra para armar con letras
+p-22,CASA,4,casa,Palabra para armar con letras
+p-23,PERRO,5,perro,Palabra para armar con letras
+p-24,MANZANA,7,manzana,Palabra para armar con letras
+p-25,AGUA,4,vaso-de-agua,Palabra para armar con letras
+p-26,FLOR,4,flor,Palabra para armar con letras
+p-27,ELEFANTE,8,elefante,Palabra para armar con letras
+p-28,OJO,3,ojo,Palabra para armar con letras
+p-31,Tres gatos comen,3,gatos-comiendo,comer (n3-01) + gato (n2-04)
+p-32,Ana busca cinco lápices,5,nina-con-lapices,Nombre N1 + buscar (n3-18) + lápiz (n2-16)
+p-33,Dos patos caminan,2,patos-caminando,caminar (n3-19) + pato (n2-07)
+p-34,Cuatro perros corren,4,perros-corriendo,correr (n3-05) + perro (n2-08)
+p-35,María lee seis cuadernos,6,nina-leyendo,Nombre N1 + leer (n3-10) + cuaderno (n2-18)
+p-36,Dos ratones salen,2,ratones-saliendo,salir (n3-08) + ratón (n2-10)
+p-37,Juan necesita cuatro sillas,4,nino-con-sillas,Nombre N1 + necesitar (n3-16) + silla (n2-19)
+p-38,Tres ovejas descansan,3,ovejas-descansando,descansar (n3-13) + oveja (n2-06)

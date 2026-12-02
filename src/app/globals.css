@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Design tokens. The three level colours are the bright version of the borders
+ * printed on the board, so a child matches the card edge in their hand to the
+ * header on screen. Text is always --ink, never white: that is what lets the
+ * fills be this bright and still pass AA.
+ */
+:root {
+  --sky-50: #eaf6ff;
+  --sky-100: #d9ecff;
+  --sky-300: #8fd0ff;
+
+  --sand-50: #fff3da;
+  --sand-200: #ffe2a8;
+
+  --ink: #22285c;
+  --ink-soft: #5b63a0;
+
+  --gold-400: #ffc24d;
+  --gold-600: #e09112;
+  --mint-400: #5fd9a6;
+
+  --paper: #ffffff;
+
+  --level-1: #ff7a4d;
+  --level-1-soft: #ffe3d8;
+  --level-1-ink: #c9381a;
+  --level-2: #3da9fc;
+  --level-2-soft: #d9ecff;
+  --level-2-ink: #1557a5;
+  --level-3: #c77dff;
+  --level-3-soft: #f0e1ff;
+  --level-3-ink: #7524a8;
+
+  /* Defaults, so a page with no data-level still renders something sane. */
+  --level: var(--level-2);
+  --level-soft: var(--level-2-soft);
+  --level-ink: var(--level-2-ink);
+}
+
+[data-level='1'] {
+  --level: var(--level-1);
+  --level-soft: var(--level-1-soft);
+  --level-ink: var(--level-1-ink);
+}
+[data-level='2'] {
+  --level: var(--level-2);
+  --level-soft: var(--level-2-soft);
+  --level-ink: var(--level-2-ink);
+}
+[data-level='3'] {
+  --level: var(--level-3);
+  --level-soft: var(--level-3-soft);
+  --level-ink: var(--level-3-ink);
+}
+
+html {
+  background: var(--sky-50);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+/* Visible focus everywhere. Never `outline: none`. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--gold-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The word is shown exactly as printed on the card. */
+.word-hero {
+  font-size: clamp(2.75rem, 12vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: none;
+}
+
+/* A six-word sentence does not fit in word-hero on a phone. */
+.sentence {
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+/* Comprobar opens like a card being turned over. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease-out;
+}
+.reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.reveal > div {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------- QR sheet */
+
+/*
+ * The printable sheet. Sized in millimetres because it ends up on paper and
+ * glued to a card: 16 cells per A4 page, each QR about 30 mm, which a phone
+ * camera reads from a hand's distance.
+ */
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4mm;
+}
+
+.qr-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5mm;
+  padding: 3mm;
+  /* Cut guides: a dashed box is enough to cut by, and prints light. */
+  border: 1px dashed #9aa0c4;
+  background: #ffffff;
+  border-radius: 2mm;
+  break-inside: avoid;
+}
+
+.qr-code {
+  width: 30mm;
+  height: 30mm;
+}
+.qr-code svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+.qr-id {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11pt;
+  font-weight: 700;
+  color: #000000;
+}
+
+.qr-word {
+  margin: 0;
+  font-size: 9pt;
+  font-weight: 700;
+  color: #333333;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The level colour, as a strip: it matches the card edge without using ink on a
+   full background, and the sheet still works printed in black and white. */
+.qr-tick {
+  position: absolute;
+  inset: auto 3mm 1.5mm 3mm;
+  height: 1.5mm;
+  border-radius: 1mm;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .qr-page {
+    break-after: page;
+  }
+  .qr-page:last-child {
+    break-after: auto;
+  }
+}
