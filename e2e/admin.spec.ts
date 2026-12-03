@@ -20,9 +20,9 @@ test('con el enlace del correo entra y ve el estado del mazo', async ({ page }) 
 
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'Cartas', exact: true })).toBeVisible();
-  // 39 cartas (30 de juego + 9 pistas), 3 con video en la semilla de prueba.
-  await expect(page.getByText('3 de 39 con video.')).toBeVisible();
-  await expect(page.getByText('Faltan 36.')).toBeVisible();
+  // 76 cartas (67 de juego + 9 pistas), 3 con video en la semilla de prueba.
+  await expect(page.getByText('3 de 76 con video.')).toBeVisible();
+  await expect(page.getByText('Faltan 73.')).toBeVisible();
 });
 
 test('los filtros son enlaces y recortan la cuadrícula', async ({ page }) => {
@@ -30,8 +30,8 @@ test('los filtros son enlaces y recortan la cuadrícula', async ({ page }) => {
 
   await page.getByRole('link', { name: 'N1 Playa' }).click();
   await expect(page).toHaveURL(/nivel=1/);
-  // 10 letras + 3 pistas de N1.
-  await expect(page.getByRole('heading', { name: '13 de 39 cartas' })).toBeVisible();
+  // 27 letras + 3 pistas de N1.
+  await expect(page.getByRole('heading', { name: '30 de 76 cartas' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Listas' }).click();
   await expect(page).toHaveURL(/nivel=1.*estado=listo/);
@@ -109,14 +109,14 @@ test('el campo de la pista N3 acepta una oración completa y la guarda', async (
   await page.goto('/c/p-33');
 
   const field = page.getByRole('textbox', { name: /Oración de la pista/ });
-  await expect(field).toHaveValue('Sofía dibuja cuatro soles');
+  await expect(field).toHaveValue('Sofía camina con cuatro perros');
 
-  await field.fill('Sofía busca cuatro soles');
+  await field.fill('Sofía busca cuatro perros');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText(/Guardado/)).toBeVisible();
 
   const stored = await storedCard(request, 'p-33');
-  expect(stored.word).toBe('Sofía busca cuatro soles');
+  expect(stored.word).toBe('Sofía busca cuatro perros');
   // A clue can never be talked into showing its text.
   expect(stored.show_word).toBe(false);
 });
@@ -136,13 +136,13 @@ test('la hoja de QR sale completa antes de que existan los videos', async ({ pag
   await loginAsAdmin(page, '/admin/imprimir');
 
   await expect(page.getByRole('heading', { name: 'Hoja de QR' })).toBeVisible();
-  // Only the 30 game cards: the printed clue cards carry no QR.
-  await expect(page.getByText('30 cartas · 2 páginas A4')).toBeVisible();
+  // Only the 67 game cards: the printed clue cards carry no QR.
+  await expect(page.getByText('67 cartas · 5 páginas A4')).toBeVisible();
 
   // One drawn QR per printed card, each with its id beside it.
-  await expect(page.locator('.qr-code svg')).toHaveCount(30, { timeout: 30_000 });
+  await expect(page.locator('.qr-code svg')).toHaveCount(67, { timeout: 60_000 });
   await expect(page.locator('.qr-cell').first()).toContainText('n1-01');
-  await expect(page.locator('.qr-cell').last()).toContainText('n3-10');
+  await expect(page.locator('.qr-cell').last()).toContainText('n3-20');
   await expect(page.locator('.qr-cell', { hasText: 'p-' })).toHaveCount(0);
 });
 

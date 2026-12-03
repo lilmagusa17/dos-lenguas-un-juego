@@ -77,9 +77,9 @@ describe('validateN3Sentence', () => {
     expect(validateN3Sentence('Dos patos caminan', 2).ok).toBe(true);
     expect(validateN3Sentence('Tres gatos juegan en la silla', 3).ok).toBe(true);
     // The three printed sentences: the mould at its shortest.
-    expect(validateN3Sentence('Luis ve dos casas', 2).ok).toBe(true);
-    expect(validateN3Sentence('Ana tiene tres perros', 3).ok).toBe(true);
-    expect(validateN3Sentence('Sofía dibuja cuatro soles', 4).ok).toBe(true);
+    expect(validateN3Sentence('Luis busca dos gatos', 2).ok).toBe(true);
+    expect(validateN3Sentence('Ana ayuda a tres mujeres', 3).ok).toBe(true);
+    expect(validateN3Sentence('Sofía camina con cuatro perros', 4).ok).toBe(true);
   });
 
   it('catches a digit where the word should be', () => {

@@ -37,7 +37,7 @@ test('la palabra de una pista no se ve hasta pulsar Comprobar', async ({ page })
   await button.click();
 
   await expect.poll(() => revealHeight(page)).toBeGreaterThan(40);
-  await expect(page.getByText('SOL', { exact: true })).toBeVisible();
+  await expect(page.getByText('PEZ', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: /Ocultar/ }).click();
   await expect.poll(() => revealHeight(page)).toBeLessThan(2);
@@ -59,7 +59,7 @@ test('en N3 Comprobar revela la oración completa, con el número en letras', as
   await page.getByRole('button', { name: /Comprobar/ }).click();
   await expect.poll(() => revealHeight(page)).toBeGreaterThan(30);
 
-  const sentence = page.getByText('Luis ve dos casas');
+  const sentence = page.getByText('Luis busca dos gatos');
   await expect(sentence).toBeVisible();
   // The whole sentence, in one flat piece: nothing highlights the number.
   await expect(sentence).toHaveClass('sentence');

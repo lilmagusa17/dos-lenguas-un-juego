@@ -55,9 +55,16 @@ export function parseCardId(id: string): CardId | null {
 
 export type CardStatus = 'sin-video' | 'listo';
 
-/** A card is ready once it has a video and an end to its clip. */
+/**
+ * A card is ready once it has a video.
+ *
+ * The clip's end is not part of it: most signs come from 22-second clips that
+ * loop fine whole, and an admin who has pasted a link has done the work that
+ * matters. Requiring `end_s` here would mark every one of those cards as
+ * missing and bury the handful that really are.
+ */
 export function cardStatus(card: Pick<CardPublic, 'youtube_id' | 'end_s'>): CardStatus {
-  return card.youtube_id && card.end_s !== null ? 'listo' : 'sin-video';
+  return card.youtube_id ? 'listo' : 'sin-video';
 }
 
 /** The number printed on a clue card: `p-31` is card 31 in the deck. */

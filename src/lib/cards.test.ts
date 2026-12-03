@@ -27,9 +27,10 @@ describe('parseCardId', () => {
 });
 
 describe('cardStatus', () => {
-  it('is empty until there is both a video and an end', () => {
+  it('is empty until there is a video, and a clip without an end still counts', () => {
     expect(cardStatus({ youtube_id: null, end_s: null })).toBe('sin-video');
-    expect(cardStatus({ youtube_id: 'dQw4w9WgXcQ', end_s: null })).toBe('sin-video');
+    // A 22-second sign loops whole: the admin has nothing left to do.
+    expect(cardStatus({ youtube_id: 'dQw4w9WgXcQ', end_s: null })).toBe('listo');
     expect(cardStatus({ youtube_id: 'dQw4w9WgXcQ', end_s: 15.05 })).toBe('listo');
   });
 });
@@ -63,18 +64,18 @@ describe('buildSeedRows', () => {
     readFileSync(join(process.cwd(), 'data', 'cartas-pista-contenido.csv'), 'utf8'),
   );
 
-  it('builds the whole printed deck: 10 game cards per level and 3 clues per level', () => {
+  it('builds the whole printed deck: 27 + 20 + 20 game cards and 3 clues per level', () => {
     const rows = buildSeedRows(GAME_WORDS, clues);
-    expect(rows.filter((r) => r.kind === 'game')).toHaveLength(30);
+    expect(rows.filter((r) => r.kind === 'game')).toHaveLength(67);
     expect(rows.filter((r) => r.kind === 'clue')).toHaveLength(9);
-    expect(rows).toHaveLength(39);
+    expect(rows).toHaveLength(76);
   });
 
   it('numbers each level from 01, so n2-01 is the first word of its sheet', () => {
     const rows = buildSeedRows(GAME_WORDS, clues);
     expect(rows.find((r) => r.id === 'n1-01')?.word).toBe(N1_LETTERS[0]);
     expect(rows.find((r) => r.id === 'n2-01')?.word).toBe(N2_WORDS[0]);
-    expect(rows.find((r) => r.id === 'n3-10')?.word).toBe(N3_VERBS[9]);
+    expect(rows.find((r) => r.id === 'n3-20')?.word).toBe(N3_VERBS[19]);
   });
 
   it('never repeats an id, because the id is printed on paper', () => {
@@ -107,7 +108,7 @@ describe('buildSeedRows', () => {
 
   it('gives the N2 clue its printed emoji and leaves the rest without one', () => {
     const rows = buildSeedRows(GAME_WORDS, clues);
-    expect(rows.find((r) => r.id === 'p-21')?.illustration).toBe('☀️');
+    expect(rows.find((r) => r.id === 'p-21')?.illustration).toBe('🐟');
     expect(rows.find((r) => r.id === 'p-11')?.illustration).toBeNull();
     expect(rows.find((r) => r.id === 'n2-01')?.illustration).toBeNull();
   });
@@ -119,8 +120,8 @@ describe('buildSeedRows', () => {
 });
 
 describe('assertDeckSize', () => {
-  it('accepts the shipped deck: ten cards per level, one per board square', () => {
-    expect(GAME_CARDS_PER_LEVEL).toBe(10);
+  it('accepts the shipped deck: the 27 letters and 20 cards of each other level', () => {
+    expect(GAME_CARDS_PER_LEVEL).toEqual({ 1: 27, 2: 20, 3: 20 });
     expect(() => assertDeckSize()).not.toThrow();
   });
 

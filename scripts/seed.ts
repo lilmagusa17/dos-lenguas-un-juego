@@ -18,6 +18,7 @@ import { createClient } from '@supabase/supabase-js';
 import { config } from 'dotenv';
 import { diffAgainstFirmware, parseClueCsv } from '../src/lib/clues';
 import { GAME_CARDS_PER_LEVEL, assertDeckSize, buildSeedRows } from '../src/lib/seed';
+import { needsReview, parseVideoCsv } from '../src/lib/videos';
 
 config({ path: '.env.local' });
 
@@ -33,6 +34,8 @@ const clues = parseClueCsv(
   readFileSync(join(process.cwd(), 'data', 'cartas-pista-contenido.csv'), 'utf8'),
 );
 
+const videos = parseVideoCsv(readFileSync(join(process.cwd(), 'data', 'videos.csv'), 'utf8'));
+
 const drift = diffAgainstFirmware(clues);
 if (drift.length > 0) {
   console.error('El CSV no coincide con RESPUESTA[3][3] de juego/juego.ino:');
@@ -45,7 +48,7 @@ if (drift.length > 0) {
 // square missing, and the paper is what the family holds.
 assertDeckSize();
 
-const rows = buildSeedRows(undefined, clues);
+const rows = buildSeedRows(undefined, clues, videos);
 
 // The service role key bypasses RLS on purpose: this is the one place that is
 // meant to write every row, and it runs from a laptop, never from the browser.
@@ -54,15 +57,18 @@ const supabase = createClient(url, serviceKey, { auth: { persistSession: false }
 const { error } = await supabase
   .from('cards')
   .upsert(
-    rows.map(({ id, level, kind, word, show_word, answer, illustration, notes }) => ({
-      id,
-      level,
-      kind,
-      word,
-      show_word,
-      answer,
-      illustration,
-      notes,
+    rows.map((row) => ({
+      id: row.id,
+      level: row.level,
+      kind: row.kind,
+      word: row.word,
+      show_word: row.show_word,
+      answer: row.answer,
+      illustration: row.illustration,
+      notes: row.notes,
+      youtube_id: row.youtube_id,
+      start_s: row.start_s,
+      end_s: row.end_s,
     })),
     { onConflict: 'id', ignoreDuplicates: false },
   );
@@ -72,9 +78,15 @@ if (error) {
   process.exit(1);
 }
 
-const perLevel = [1, 2, 3].map((l) => `N${l}: ${GAME_CARDS_PER_LEVEL}`).join(', ');
+const perLevel = ([1, 2, 3] as const).map((l) => `N${l}: ${GAME_CARDS_PER_LEVEL[l]}`).join(', ');
+const withVideo = rows.filter((r) => r.youtube_id !== null).length;
 
-console.log(
-  `Sembradas ${rows.length} cartas (${perLevel}) y ${clues.length} pistas.`,
-);
-console.log('Los videos se configuran después, carta por carta, desde /c/<id>.');
+console.log(`Sembradas ${rows.length} cartas (${perLevel}) y ${clues.length} pistas.`);
+console.log(`${withVideo} con video de LSC desde data/videos.csv.`);
+
+const review = needsReview(videos);
+if (review.length > 0) {
+  console.log(`
+${review.length} carta(s) para revisar a mano:`);
+  for (const row of review) console.log(`  ${row.id} ${row.word}: ${row.notas || 'sin video'}`);
+}

@@ -15,7 +15,7 @@ test('escanear la carta abre el video y lo repite en bucle', async ({ page }) =>
   await page.goto('/c/n2-01');
 
   await expect(page.getByText('Nivel 2 · Jungla')).toBeVisible();
-  await expect(page.getByText('sol')).toBeVisible();
+  await expect(page.getByText('caballo')).toBeVisible();
   await expect(page.getByTestId('fake-player')).toBeVisible();
 
   // The clip starts where the admin marked it, not at the top of the video.

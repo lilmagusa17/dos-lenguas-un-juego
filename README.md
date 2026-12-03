@@ -28,13 +28,13 @@ link de YouTube, marcar inicio y fin desde el reproductor, y guardar.
 | Ruta | Para quién | Qué hace |
 |---|---|---|
 | `/c/[id]` | Familias | La carta: video en bucle, Repetir, 0.5×, Comprobar en pistas |
-| `/admin` | Equipo | Cuadrícula de las 39 cartas con su estado (sin video / listo) |
-| `/admin/imprimir` | Equipo | Hoja A4 con los QR de las 30 cartas de juego, para imprimir antes de tener videos |
+| `/admin` | Equipo | Cuadrícula de las 76 cartas con su estado (sin video / listo) |
+| `/admin/imprimir` | Equipo | Hoja A4 con los QR de las 67 cartas de juego, para imprimir antes de tener videos |
 | `/login` | Equipo | Magic link de Supabase; solo correos en la tabla `admins` |
 
 ## El mazo
 
-39 cartas, y sus ids están impresos en papel: **nunca cambian**.
+76 cartas, y sus ids están impresos en papel: **nunca cambian**.
 
 | Tipo | Nivel | IDs | Cantidad |
 |---|---|---|---|
@@ -51,7 +51,7 @@ cartas-pista por nivel. Las cartas-pista impresas **no llevan QR**: la hoja de
 `/admin/imprimir` trae solo las 30 de juego.
 
 Las pistas N3 son oraciones con el molde `[nombre] + verbo + número + cosa`
-("Luis ve dos casas"), armadas solo con palabras que ya existen en las cartas
+("Luis busca dos gatos"), armadas solo con palabras que ya existen en las cartas
 `n2-*` y `n3-*`. Su respuesta debe coincidir con el arreglo `RESPUESTA[3][3]` del
 firmware del cofre ([`juego/juego.ino`](juego/juego.ino)); `npm run check:clues`
 lo verifica.
@@ -88,7 +88,7 @@ El esquema, las políticas RLS y la vista `cards_public` están en
 de Supabase. Después:
 
 ```bash
-npm run seed      # crea las 39 filas antes de que exista un solo video
+npm run seed      # crea las 76 filas, con el video de data/videos.csv donde lo haya
 ```
 
 El seed es idempotente: hace upsert por id y **no toca** `youtube_id`, `start_s`
@@ -110,7 +110,7 @@ insert into admins (email) values ('tu-correo@icesi.edu.co');
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
-| `npm run seed` | Siembra las 39 cartas |
+| `npm run seed` | Siembra las 76 cartas |
 | `npm run check:clues` | Verifica el CSV de pistas contra `RESPUESTA[3][3]` de `juego/juego.ino` |
 | `npm run test` | 125 pruebas unitarias (Vitest) |
 | `npm run test:e2e` | 20 pruebas e2e en viewport de celular (Playwright, Supabase falso) |
@@ -128,7 +128,7 @@ cuenta, red ni proyecto en la nube.
   (no hay grant de esa columna). `npm run test:rls` lo comprueba con la misma
   anon key que va en el bundle del navegador.
 - Escribir exige un correo presente en `admins`, vía la función `is_admin()`.
-- Nadie puede borrar cartas: no hay política de delete, porque los 39 ids ya
+- Nadie puede borrar cartas: no hay política de delete, porque los 76 ids ya
   están impresos.
 - **Mantener `next` parcheado.** Vercel rechaza el build con una versión
   vulnerable, y el middleware es justo lo que protege `/admin`.

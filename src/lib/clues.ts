@@ -39,7 +39,7 @@ export class ClueCsvError extends Error {
 }
 
 /** Splits one CSV line, honouring double quotes around a field with commas. */
-function splitCsvLine(line: string): string[] {
+export function splitCsvLine(line: string): string[] {
   const out: string[] = [];
   let field = '';
   let quoted = false;

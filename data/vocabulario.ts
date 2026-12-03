@@ -4,46 +4,55 @@
  * sentences against it, so a sentence can only use words a child has already
  * met on a card.
  *
- * TEN CARDS PER LEVEL, one per board square (3 levels × 10 squares = 30 game
- * cards). The deck is deliberately small: a child meets every card several
- * times in one game instead of meeting a different word each turn.
+ * THIS LIST IS COPIED OFF THE PRINTED DECK, not the other way round. It was
+ * read back from the card PDFs (see scripts/extract-qr.py): 27 letters in N1,
+ * 20 words in N2, 20 verbs in N3 — 67 game cards. The deck is larger than the
+ * board (10 squares per level) on purpose: a square draws a card from its
+ * level's pile, so the same square gives a different sign each game.
  *
  * THE ORDER IS THE ID. `n2-01` is the first word of N2_WORDS. If the physical
- * deck is numbered differently, reorder this list — nothing else changes, and
+ * deck is ordered differently, reorder this list — nothing else changes, and
  * /admin/imprimir prints the word under each QR so the mapping can be checked
  * before anything is glued to a card.
  */
 
 /**
- * N1 Playa — ten letters of the manual alphabet.
+ * N1 Playa — the manual alphabet, all 27 letters including Ñ.
  *
- * Not the whole alphabet: these are the letters the three clue names need
- * (ANA, LUIS, SOFÍA), plus `e` and `r`, the two most frequent in the N2 words.
- * So every letter card is a letter the family actually fingerspells in play.
+ * The adult fingerspells names with these; the child traces the letter. The
+ * printed deck carries the whole alphabet, so the names in the N1 clue cards
+ * (ANA, LUIS, SOFÍA) can be spelled with cards the family actually holds.
  */
 export const N1_LETTERS = [
-  'a', 'e', 'f', 'i', 'l', 'n', 'o', 'r', 's', 'u',
+  'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
+  'j', 'k', 'l', 'm', 'n', 'ñ', 'o', 'p', 'q',
+  'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ] as const;
 
 /**
- * N2 Jungla — ten words.
+ * N2 Jungla — twenty words: ten animals, then five people and five school
+ * things, in the order they are printed on the sheet.
  *
- * The first three are also the N2 clue words (SOL, CASA, PERRO) and the things
- * the N3 sentences talk about, so a clue never asks for a word that has no card
- * and no video.
+ * PEZ, GATO and PERRO are also the N2 clue words (3, 4 and 5 letters), and
+ * GATO, MUJER and PERRO are the things the N3 sentences talk about, so a clue
+ * never asks for a word that has no card and no video.
  */
 export const N2_WORDS = [
-  'sol', 'casa', 'perro', 'gato', 'pato',
-  'pez', 'flor', 'silla', 'lápiz', 'mamá',
+  'caballo', 'cerdo', 'elefante', 'gato', 'león',
+  'oveja', 'pato', 'perro', 'pez', 'ratón',
+  'mamá', 'papá', 'mujer', 'hombre', 'familia',
+  'lápiz', 'borrador', 'cuaderno', 'silla', 'maleta',
 ] as const;
 
 /**
- * N3 Cueva — ten verbs. The first three are the ones the printed N3 sentences
- * use (ver, tener, dibujar).
+ * N3 Cueva — twenty verbs, in printed order. BUSCAR, AYUDAR and CAMINAR are
+ * the ones the printed N3 sentences use.
  */
 export const N3_VERBS = [
-  'ver', 'tener', 'dibujar', 'buscar', 'caminar',
-  'jugar', 'correr', 'comer', 'descansar', 'leer',
+  'comer', 'preguntar', 'llorar', 'repetir', 'correr',
+  'esperar', 'discutir', 'salir', 'entrar', 'leer',
+  'hablar', 'explicar', 'descansar', 'ayudar', 'olvidar',
+  'necesitar', 'pensar', 'buscar', 'caminar', 'jugar',
 ] as const;
 
 /** The game cards of each level, in printed order. Index + 1 is the card number. */

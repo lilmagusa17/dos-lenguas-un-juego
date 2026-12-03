@@ -9,10 +9,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { diffAgainstFirmware, parseClueCsv } from '../src/lib/clues';
 import { buildSeedRows } from '../src/lib/seed';
+import { parseVideoCsv } from '../src/lib/videos';
 
 const clues = parseClueCsv(
   readFileSync(join(process.cwd(), 'data', 'cartas-pista-contenido.csv'), 'utf8'),
 );
+
+const videos = parseVideoCsv(readFileSync(join(process.cwd(), 'data', 'videos.csv'), 'utf8'));
 
 const drift = diffAgainstFirmware(clues);
 if (drift.length > 0) {
@@ -24,14 +27,18 @@ if (drift.length > 0) {
 const q = (v: string | number | boolean | null) =>
   v === null ? 'null' : typeof v === 'string' ? `'${v.replace(/'/g, "''")}'` : String(v);
 
-const rows = buildSeedRows(undefined, clues);
+const rows = buildSeedRows(undefined, clues, videos);
 const values = rows
   .map((r) =>
-    `  (${[r.id, r.level, r.kind, r.word, r.show_word, r.answer, r.illustration, r.notes].map(q).join(', ')})`,
+    `  (${[
+      r.id, r.level, r.kind, r.word, r.show_word, r.answer, r.illustration, r.notes,
+      r.youtube_id, r.start_s, r.end_s,
+    ].map(q).join(', ')})`,
   )
   .join(',\n');
 
-console.log(`insert into cards (id, level, kind, word, show_word, answer, illustration, notes) values
+console.log(`insert into cards
+  (id, level, kind, word, show_word, answer, illustration, notes, youtube_id, start_s, end_s) values
 ${values}
 on conflict (id) do update set
   level      = excluded.level,
@@ -40,4 +47,9 @@ on conflict (id) do update set
   show_word  = excluded.show_word,
   answer     = excluded.answer,
   illustration = excluded.illustration,
-  notes      = excluded.notes;`);
+  notes      = excluded.notes,
+  -- The video is only written when the card has none: an admin who trimmed a
+  -- clip from the phone must not lose it to the next re-seed.
+  youtube_id = coalesce(cards.youtube_id, excluded.youtube_id),
+  start_s    = coalesce(cards.start_s, excluded.start_s),
+  end_s      = coalesce(cards.end_s, excluded.end_s);`);

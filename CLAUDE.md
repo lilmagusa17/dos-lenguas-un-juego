@@ -97,14 +97,14 @@ create table admins (email text primary key);
 
 | Tipo | Nivel | IDs | Notas |
 |---|---|---|---|
-| Juego | N1 Playa | `n1-01` … `n1-10` | Letras |
-| Juego | N2 Jungla | `n2-01` … `n2-10` | Palabras |
-| Juego | N3 Cueva | `n3-01` … `n3-10` | Verbos / acciones |
+| Juego | N1 Playa | `n1-01` … `n1-27` | El alfabeto manual completo, con Ñ |
+| Juego | N2 Jungla | `n2-01` … `n2-20` | Palabras: 10 animales, 5 personas, 5 cosas del colegio |
+| Juego | N3 Cueva | `n3-01` … `n3-20` | Verbos / acciones |
 | Pista | N1 | `p-11` … `p-13` | Nombre deletreado → nº de letras |
 | Pista | N2 | `p-21` … `p-23` | Palabra para armar → nº de letras |
 | Pista | N3 | `p-31` … `p-33` | Oración que el adulto hace en LSC → el número que contiene |
 
-- **Cartas de juego:** 10 por nivel por defecto, una por casilla del tablero. El número debe ser configurable en el seed (`GAME_CARDS_PER_LEVEL = 10`).
+- **Cartas de juego:** 67 en total, tal como salieron impresas: 27 en N1, 20 en N2 y 20 en N3 (`GAME_CARDS_PER_LEVEL` en `src/lib/seed.ts`). El mazo es más grande que el tablero a propósito: cada nivel tiene 10 casillas y el mazo tiene más cartas, así caer dos veces en la misma casilla no repite la seña. La lista de palabras vive en `data/vocabulario.ts` y se leyó de los PDF impresos con `scripts/extract-qr.py`.
 - El QR codifica `https://<dominio>/c/<id>`. **El ID nunca cambia**: el contenido se edita en la app y no hay que reimprimir.
 
 ### Cartas-pista (mini retos)
@@ -116,12 +116,12 @@ Son **3 por nivel, 9 en total**. El contenido está en `cartas-pista-contenido.c
 | `p-11` | 1 | ANA | 3 |
 | `p-12` | 2 | LUIS | 4 |
 | `p-13` | 3 | SOFÍA | 5 |
-| `p-21` | 1 | ☀️ SOL | 3 |
-| `p-22` | 2 | 🏠 CASA | 4 |
+| `p-21` | 1 | 🐟 PEZ | 3 |
+| `p-22` | 2 | 🐱 GATO | 4 |
 | `p-23` | 3 | 🐶 PERRO | 5 |
-| `p-31` | 1 | Luis ve dos casas | 2 |
-| `p-32` | 2 | Ana tiene tres perros | 3 |
-| `p-33` | 3 | Sofía dibuja cuatro soles | 4 |
+| `p-31` | 1 | Luis busca dos gatos | 2 |
+| `p-32` | 2 | Ana ayuda a tres mujeres | 3 |
+| `p-33` | 3 | Sofía camina con cuatro perros | 4 |
 
 - **Diseño impreso.** Las cartas son rectangulares y horizontales (85×60 mm), con esquinas redondeadas:
   - **Frente:** blanco con borde grueso del color del nivel. Lleva **solo el reto** y un número pequeño (1–3) en la esquina superior izquierda. En N2 es el dibujo, con la palabra pequeña, gris y al revés para comprobarla.
@@ -144,6 +144,8 @@ Son **3 por nivel, 9 en total**. El contenido está en `cartas-pista-contenido.c
   - `setPlaybackRate(0.5)` para la cámara lenta.
   - **No descargar ni volver a subir videos.** Solo embeber con inicio y fin.
 - **QR:** generarlos en el cliente con `qrcode` (SVG) en `/admin/imprimir`. Hoja A4 con 12–16 por página, cada uno con su ID legible y el borde del color del nivel.
+- **Videos (`data/videos.csv`):** qué seña de YouTube va en cada carta. Casi todas vienen del canal *Lengua de Señas Colombiana - LSC*, que publica un video de ~22 s por palabra; por eso la mayoría no necesita recorte y `start_s`/`end_s` quedan vacíos. Las 27 letras comparten un solo video de alfabeto dactilológico y sí hay que marcarles inicio y fin. Una nota que empieza con `REVISAR:` marca la carta cuya seña se tomó prestada de una palabra vecina.
+- **`scripts/extract-qr.py`:** lee los QR de los PDF impresos de las cartas y los vuelca a CSV. Es la única forma de recuperar qué quedó impreso en el papel; necesita `pip install pymupdf opencv-python-headless`.
 - **Rendimiento:**
   - La ruta `/c/[id]` se renderiza en el servidor con los datos de la carta.
   - El iframe de YouTube carga solo después del primer render.
@@ -162,7 +164,7 @@ Son **3 por nivel, 9 en total**. El contenido está en `cartas-pista-contenido.c
 - [ ] Escanear un QR impreso con la cámara del celular abre `/c/[id]` y reproduce el clip en bucle.
 - [ ] Un admin configura una carta nueva (link + inicio + fin) desde el celular en menos de 1 min.
 - [ ] Los colores de nivel salen de los tokens de Tailwind y todo texto sobre ellos pasa AA.
-- [ ] El seed crea 10 cartas de juego por nivel (30) y las 9 cartas-pista del CSV.
+- [ ] El seed crea las 67 cartas de juego (27 + 20 + 20) y las 9 cartas-pista del CSV, con el video de `data/videos.csv` donde lo haya.
 - [ ] Las cartas-pista solo muestran la palabra después de pulsar **Comprobar**, y nunca muestran la respuesta (salvo el número en letras dentro de la oración N3).
 - [ ] El campo de texto del admin acepta una oración completa para las pistas N3.
 - [ ] `/admin/imprimir` genera la hoja con todos los QR antes de que existan videos.

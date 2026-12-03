@@ -2,9 +2,9 @@ id,word,answer,illustration,notes
 p-11,ANA,3,,Nombre deletreado con alfabeto manual
 p-12,LUIS,4,,Nombre deletreado con alfabeto manual
 p-13,SOFÍA,5,,Nombre deletreado con alfabeto manual
-p-21,SOL,3,☀️,Dibujo en la carta: la palabra se arma con letras
-p-22,CASA,4,🏠,Dibujo en la carta: la palabra se arma con letras
+p-21,PEZ,3,🐟,Dibujo en la carta: la palabra se arma con letras
+p-22,GATO,4,🐱,Dibujo en la carta: la palabra se arma con letras
 p-23,PERRO,5,🐶,Dibujo en la carta: la palabra se arma con letras
-p-31,Luis ve dos casas,2,,Nombre de p-12 + ver (n3-01) + casa (n2-02)
-p-32,Ana tiene tres perros,3,,Nombre de p-11 + tener (n3-02) + perro (n2-03)
-p-33,Sofía dibuja cuatro soles,4,,Nombre de p-13 + dibujar (n3-03) + sol (n2-01)
+p-31,Luis busca dos gatos,2,,Nombre de p-12 + buscar (n3-18) + gato (n2-04)
+p-32,Ana ayuda a tres mujeres,3,,Nombre de p-11 + ayudar (n3-14) + mujer (n2-13)
+p-33,Sofía camina con cuatro perros,4,,Nombre de p-13 + caminar (n3-19) + perro (n2-08)
