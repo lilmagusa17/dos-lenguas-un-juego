@@ -149,7 +149,7 @@ Son **3 por nivel, 9 en total**. El contenido está en `cartas-pista-contenido.c
   - `setPlaybackRate(0.5)` para la cámara lenta.
   - **No descargar ni volver a subir videos.** Solo embeber con inicio y fin.
 - **QR:** generarlos en el cliente con `qrcode` (SVG) en `/admin/imprimir`. Hoja A4 con 12–16 por página, cada uno con su ID legible y el borde del color del nivel.
-- **Videos (`data/videos.csv`):** qué seña de YouTube va en cada carta. Casi todas vienen del canal *Lengua de Señas Colombiana - LSC*, que publica un video de ~22 s por palabra; por eso la mayoría no necesita recorte y `start_s`/`end_s` quedan vacíos. Las 27 letras comparten un solo video de alfabeto dactilológico y sí hay que marcarles inicio y fin. Una nota que empieza con `REVISAR:` marca la carta cuya seña se tomó prestada de una palabra vecina.
+- **Videos (`data/videos.csv`):** qué seña de YouTube va en cada carta. Las 40 palabras de N2 y N3 vienen del canal *Lengua de Señas Colombiana - LSC*, que publica un video de ~22 s por palabra; por eso no necesitan recorte y `start_s`/`end_s` quedan vacíos. Las 27 letras salen del *Abecedario (Abc) en LSC* de **SEÑANTES**, que trae capítulos de YouTube letra por letra: el recorte de cada carta es su capítulo. Una nota que empieza con `REVISAR:` marca la carta cuya seña se tomó prestada de una palabra vecina.
 - **`scripts/extract-qr.py`:** lee los QR de los PDF impresos de las cartas y los vuelca a CSV. Es la única forma de recuperar qué quedó impreso en el papel; necesita `pip install pymupdf opencv-python-headless`.
 - **Rendimiento:**
   - La ruta `/c/[id]` se renderiza en el servidor con los datos de la carta.
