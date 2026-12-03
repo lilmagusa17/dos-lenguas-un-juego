@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { CardPublic } from '@/lib/cards';
 import { clueNumber } from '@/lib/cards';
 import { levelTheme } from '@/lib/levels';
@@ -50,7 +51,7 @@ export function CardView({ card }: { card: CardPublic }) {
         )}
       </div>
 
-      <div className="pb-10 pt-5">
+      <div className="pb-6 pt-5">
         {card.show_word && card.word ? (
           <WordPlate word={card.word} />
         ) : (
@@ -60,7 +61,36 @@ export function CardView({ card }: { card: CardPublic }) {
           </>
         )}
       </div>
+
+      <BackToIndex />
     </main>
+  );
+}
+
+/**
+ * The way back to the list of cards.
+ *
+ * The printed QR codes cannot be corrected, so a family arrives here by tapping
+ * a word on the home screen, not by scanning. Without this link the only way to
+ * the next card is the browser's back button, which on a phone is a gamble.
+ */
+function BackToIndex() {
+  return (
+    <p className="px-4 pb-10 text-center">
+      <Link
+        href="/"
+        className="inline-flex min-h-tap items-center justify-center rounded-2xl px-6"
+        style={{
+          border: '3px solid var(--level)',
+          color: 'var(--ink)',
+          fontSize: 18,
+          fontWeight: 800,
+          textDecoration: 'none',
+        }}
+      >
+        ← Buscar otra carta
+      </Link>
+    </p>
   );
 }
 

@@ -11,6 +11,34 @@ test.beforeEach(async ({ page, request }) => {
   await fakeYouTube(page);
 });
 
+test('sin escanear: desde el inicio se busca la palabra impresa y se abre su carta', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  // Los tres niveles, cada uno con su nombre al lado del color.
+  await expect(page.getByRole('heading', { name: /Nivel 1 · Playa/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Nivel 2 · Jungla/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Nivel 3 · Cueva/ })).toBeVisible();
+
+  // Las letras salen en mayúscula, como están impresas en la carta.
+  await expect(page.getByRole('link', { name: 'Ñ', exact: true })).toHaveAttribute(
+    'href',
+    '/c/n1-15',
+  );
+
+  // Las pistas no se listan: su palabra es el reto.
+  await expect(page.getByRole('link', { name: 'PEZ', exact: true })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'caballo', exact: true }).click();
+  await expect(page).toHaveURL(/\/c\/n2-01$/);
+  await expect(page.getByText('caballo')).toBeVisible();
+
+  // Y se puede volver a la lista sin el botón atrás del teléfono.
+  await page.getByRole('link', { name: /Buscar otra carta/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('escanear la carta abre el video y lo repite en bucle', async ({ page }) => {
   await page.goto('/c/n2-01');
 

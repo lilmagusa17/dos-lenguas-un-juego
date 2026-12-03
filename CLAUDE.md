@@ -42,8 +42,13 @@ Estos son los colores oficiales: son los del tablero, las cartas impresas y la a
 
 ## Qué construir (MVP)
 
+### 0. Inicio: `/`
+- Las cartas **ya impresas** traen un QR que apunta directo a `youtu.be`, a videos que no son la seña. La tinta no se edita y no se puede reimprimir, así que el QR impreso **no sirve** y la app necesita una puerta que no sea la cámara.
+- `/` lista las 67 cartas de juego por nivel, cada una con su **palabra impresa**. El adulto tiene la carta en la mano, busca esa palabra y la toca. Las cartas-pista no se listan: su palabra es el reto.
+- Desde `/c/[id]` siempre hay un **← Buscar otra carta** de vuelta.
+
 ### 1. Vista pública de la carta: `/c/[id]`
-- Se abre al escanear el QR con la **cámara nativa** del celular. La app no necesita escáner propio.
+- Pensada para abrirse al escanear el QR con la **cámara nativa** del celular; con el mazo actual se llega desde `/`. La app no necesita escáner propio.
 - Muestra:
   - El encabezado del nivel, con su color y su nombre (ver "Identidad visual de los niveles").
   - El **clip de YouTube** recortado con inicio y fin, repitiéndose en bucle.

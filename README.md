@@ -28,6 +28,7 @@ link de YouTube, marcar inicio y fin desde el reproductor, y guardar.
 | Ruta | Para quién | Qué hace |
 |---|---|---|
 | `/c/[id]` | Familias | La carta: video en bucle, Repetir, 0.5×, Comprobar en pistas |
+| `/` | Familias | Todas las cartas de juego por nivel: se busca la palabra impresa y se toca |
 | `/admin` | Equipo | Cuadrícula de las 76 cartas con su estado (sin video / listo) |
 | `/admin/imprimir` | Equipo | Hoja A4 con los QR de las 67 cartas de juego, para imprimir antes de tener videos |
 | `/login` | Equipo | Magic link de Supabase; solo correos en la tabla `admins` |
