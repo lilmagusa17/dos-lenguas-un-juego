@@ -19,7 +19,7 @@
       Si es correcto, el ÚNICO servo abre el cofre. Si no, la pantalla y el LED
       dicen QUÉ nivel revisar.
 
-   Pantalla inicial: sostener ✓ 3 s = PRUEBA DE HARDWARE. Al final:
+   Pantalla inicial: sostener ✓ 3 s (o tecla C) = PRUEBA DE HARDWARE. Al final:
      ✓ ✓ (doble clic) = MODO DEMO (3 casillas por nivel, arranca ya)
      ✗               = salir de la prueba (vuelve al inicio, juego normal)
    Teclado:  1–9 dígitos · * borrar · # confirmar
@@ -63,6 +63,7 @@ LiquidCrystal_I2C lcd(0x27, 16, 2);            // si no muestra nada, prueba 0x3
 const uint8_t CARTAS_POR_NIVEL[3] = {10, 10, 10}; // = casillas del tablero por nivel (máx 16)
 const uint8_t CASILLAS_DEMO = 3;               // MODO DEMO: aciertos por nivel (presentación)
 const uint16_t DOBLE_CLIC_MS = 600;            // tiempo máx entre los 2 clics verdes
+const uint16_t SUELTO_MS = 80;                 // ✓ cuenta como soltado tras 80 ms en HIGH (antirrebote)
 const uint8_t SERVO_CERRADO = 0;               // 0° al encender (paso 8 del montaje)
 const uint8_t SERVO_ABIERTO = 90;
 const uint8_t VIBRA_PWM = 150;                 // ~3 V promedio para el motor de 3 V
@@ -350,17 +351,34 @@ void bienvenida() {
     delay(600);
     pantalla("Pulsa @ para", "empezar");
 
+    bool largo = false;              // true = entrar a la prueba de hardware
     while (digitalRead(PIN_BTN_OK) == HIGH) {
       char k;
-      leer(k);                       // atiende D D D (modo adulto)
+      Entrada e = leer(k);           // atiende D D D (modo adulto)
       if (abortar) return;
+      if (e == TECLA && k == 'C') { largo = true; break; }  // atajo: tecla C = prueba
     }
-    unsigned long t0 = millis();
-    bool largo = false;
-    while (digitalRead(PIN_BTN_OK) == LOW) {
-      if (!largo && millis() - t0 >= 3000) { largo = true; pantalla("Suelta para", "la prueba"); }
+
+    if (!largo) {
+      // Mide cuánto se sostiene ✓. El botón rebota al apretarlo: solo cuenta
+      // como "soltado" si lleva SUELTO_MS seguidos en HIGH (antes, un rebote
+      // de pocos ms cortaba la medición y arrancaba el juego).
+      unsigned long t0 = millis();
+      unsigned long tSuelto = 0;
+      bool soltando = false;
+      while (true) {
+        if (digitalRead(PIN_BTN_OK) == HIGH) {
+          if (!soltando) { soltando = true; tSuelto = millis(); }
+          else if (millis() - tSuelto >= SUELTO_MS) break;
+        } else {
+          soltando = false;
+        }
+        if (!largo && millis() - t0 >= 3000) { largo = true; pantalla("Suelta para", "la prueba"); }
+      }
+    } else {
+      pantalla("Tecla C:", "prueba hardware");
+      delay(800);
     }
-    delay(50);
     flanco(0);                       // sincroniza el antirrebote con el botón suelto
 
     if (!largo) break;
