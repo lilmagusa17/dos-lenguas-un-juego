@@ -17,6 +17,8 @@ export type EditableCard = {
   start_s: number | null;
   end_s: number | null;
   answer: number | null;
+  /** The emoji printed on an N2 clue card. Reference only, like `answer`. */
+  illustration?: string | null;
 };
 
 const YOUTUBE_WATCH = 'https://www.youtube.com/watch?v=';
@@ -178,6 +180,7 @@ export function AdminDrawer({ card }: { card: EditableCard }) {
             Esta es una carta-pista: su texto queda escondido detrás de <strong>Comprobar</strong> y
             no se puede mostrar de entrada.
             {card.answer !== null && ` Respuesta del cofre: ${card.answer}.`}
+            {card.illustration ? ` Dibujo impreso: ${card.illustration}` : ''}
           </p>
         ) : (
           <label className="flex items-center gap-3 text-lg font-extrabold">

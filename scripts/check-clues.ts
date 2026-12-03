@@ -28,10 +28,12 @@ function main(): number {
   const drift = diffAgainstFirmware(rows);
   if (drift.length > 0) {
     failures += drift.length;
-    console.error('\n✗ El CSV y sketch.ino no coinciden:');
+    console.error('\n✗ El CSV y juego/juego.ino no coinciden:');
     for (const line of drift) console.error(`   ${line}`);
   } else {
-    console.log('✓ Las 24 respuestas coinciden con RESPUESTA[][] de sketch.ino');
+    console.log(
+      `✓ Las ${rows.length} respuestas coinciden con RESPUESTA[3][3] de juego/juego.ino`,
+    );
   }
 
   console.log('\nOraciones N3:');

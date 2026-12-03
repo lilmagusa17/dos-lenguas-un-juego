@@ -45,7 +45,7 @@ export function parseCardId(id: string): CardId | null {
     return { level: Number(game[1]) as Level, kind: 'game', index };
   }
 
-  const clue = /^p-([123])([1-8])$/.exec(id);
+  const clue = /^p-([123])([1-3])$/.exec(id);
   if (clue) {
     return { level: Number(clue[1]) as Level, kind: 'clue', index: Number(clue[2]) };
   }

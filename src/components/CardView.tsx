@@ -21,7 +21,9 @@ export function CardView({ card }: { card: CardPublic }) {
     <main data-level={card.level} className="mx-auto" style={{ maxWidth: 520 }}>
       <header
         className="sticky top-0 z-10 flex items-center gap-2.5 px-4"
-        style={{ height: 56, background: 'var(--level)', color: 'var(--ink)' }}
+        // --level-on, not --ink: the text on a level fill is dark on N1 and N2
+        // and white on N3, which is what keeps all three at AA.
+        style={{ height: 56, background: 'var(--level)', color: 'var(--level-on)' }}
       >
         <LevelIcon />
         <strong style={{ fontSize: 18, fontWeight: 800 }}>

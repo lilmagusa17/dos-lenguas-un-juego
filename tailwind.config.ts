@@ -13,6 +13,7 @@ export default {
         'ink-soft': 'var(--ink-soft)',
         paper: 'var(--paper)',
         level: 'var(--level)',
+        'level-on': 'var(--level-on)',
         'level-soft': 'var(--level-soft)',
         'level-ink': 'var(--level-ink)',
         gold: 'var(--gold-400)',

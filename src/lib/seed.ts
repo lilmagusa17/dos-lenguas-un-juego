@@ -10,21 +10,40 @@ export type SeedRow = {
   word: string | null;
   show_word: boolean;
   answer: number | null;
+  /** The emoji printed on the card. Only the N2 clues have one. */
+  illustration: string | null;
   notes: string | null;
 };
 
 /**
- * How many game cards each level has. Not one number for all three: the deck is
- * 27 letters, 20 words and 20 actions, read off the printed sheets.
+ * How many game cards each level has: one per board square, and the board has
+ * ten squares per level. Change this number and the word lists in
+ * data/vocabulario.ts together — `assertDeckSize` refuses a mismatch rather
+ * than seeding a level with a hole in it.
  */
-export const GAME_CARDS_PER_LEVEL: Record<Level, number> = {
-  1: GAME_WORDS[1].length,
-  2: GAME_WORDS[2].length,
-  3: GAME_WORDS[3].length,
-};
+export const GAME_CARDS_PER_LEVEL = 10;
 
-export const TOTAL_GAME_CARDS =
-  GAME_CARDS_PER_LEVEL[1] + GAME_CARDS_PER_LEVEL[2] + GAME_CARDS_PER_LEVEL[3];
+export const TOTAL_GAME_CARDS = GAME_CARDS_PER_LEVEL * 3;
+
+/** The nine clue cards: three per level. */
+export const CLUE_CARDS_PER_LEVEL = 3;
+
+/**
+ * Checks the printed deck is the deck this code expects, by level.
+ *
+ * Called by the seed before it writes anything: a level that is one word short
+ * would silently print a QR sheet with a missing square.
+ */
+export function assertDeckSize(words: Record<Level, readonly string[]> = GAME_WORDS): void {
+  for (const level of [1, 2, 3] as Level[]) {
+    const got = words[level]?.length ?? 0;
+    if (got !== GAME_CARDS_PER_LEVEL) {
+      throw new RangeError(
+        `nivel ${level}: hay ${got} palabras y el tablero tiene ${GAME_CARDS_PER_LEVEL} casillas`,
+      );
+    }
+  }
+}
 
 /**
  * Every row the database needs before a single video exists.
@@ -55,6 +74,7 @@ export function buildSeedRows(
         word,
         show_word: true,
         answer: null,
+        illustration: null,
         notes: null,
       });
     });
@@ -70,6 +90,7 @@ export function buildSeedRows(
       // The printed text would give the puzzle away: it hides behind Comprobar.
       show_word: false,
       answer: clue.answer,
+      illustration: clue.illustration || null,
       notes: clue.notes || null,
     });
   }

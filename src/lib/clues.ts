@@ -14,16 +14,17 @@ export type ClueRow = {
 };
 
 /**
- * RESPUESTA[][] copied from sketch.ino:77.
+ * RESPUESTA[3][3] copied from juego/juego.ino:76.
  *
- * The firmware is the source of truth: the chest only opens on these digits.
- * A test compares the CSV against this literal, so changing one without the
- * other fails CI instead of failing a family on the living-room floor.
+ * Three clue cards per level, nine in all. The firmware is the source of truth:
+ * the chest only opens on these digits. A test compares the CSV against this
+ * literal, so changing one without the other fails CI instead of failing a
+ * family on the living-room floor.
  */
 export const FIRMWARE_ANSWERS: readonly (readonly number[])[] = [
-  [3, 4, 5, 4, 6, 3, 5, 4], // p-11 .. p-18
-  [3, 4, 5, 7, 4, 4, 8, 3], // p-21 .. p-28
-  [3, 5, 2, 4, 6, 2, 4, 3], // p-31 .. p-38
+  [3, 4, 5], // p-11 .. p-13 — ANA, LUIS, SOFÍA
+  [3, 4, 5], // p-21 .. p-23 — SOL, CASA, PERRO
+  [2, 3, 4], // p-31 .. p-33 — las tres oraciones
 ];
 
 export const CLUE_IDS: readonly string[] = FIRMWARE_ANSWERS.flatMap(
@@ -95,7 +96,7 @@ export function parseClueCsv(text: string): ClueRow[] {
 
     const [id, word, rawAnswer, illustration = '', notes = ''] = cells;
 
-    if (!/^p-[123][1-8]$/.test(id)) {
+    if (!/^p-[123][1-3]$/.test(id)) {
       throw new ClueCsvError(lineNo, `id inválido: "${id}"`);
     }
     if (seen.has(id)) throw new ClueCsvError(lineNo, `id repetido: "${id}"`);
@@ -129,7 +130,7 @@ export function diffAgainstFirmware(rows: ClueRow[]): string[] {
       const id = `p-${level + 1}${i + 1}`;
       const got = byId.get(id);
       if (got !== expected) {
-        problems.push(`${id}: el CSV dice ${got ?? '—'} y sketch.ino dice ${expected}`);
+        problems.push(`${id}: el CSV dice ${got ?? '—'} y juego.ino dice ${expected}`);
       }
     });
   });
@@ -161,7 +162,7 @@ function singularize(word: string): string {
 /**
  * Conjugated verb -> card infinitive. Not a Spanish conjugator: it only has to
  * recognise the third person, singular and plural, which is the only shape the
- * sentence mould produces ("Tres gatos comen", "Ana busca cinco lápices").
+ * sentence mould produces ("Luis ve dos casas", "Ana tiene tres perros").
  */
 function matchesVerb(word: string, infinitive: string): boolean {
   const full = normalize(infinitive);

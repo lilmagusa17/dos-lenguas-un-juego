@@ -13,6 +13,7 @@ create table if not exists cards (
   start_s      numeric(7,2),
   end_s        numeric(7,2),
   answer       smallint check (answer between 1 and 9),
+  illustration text,
   notes        text,
   updated_at   timestamptz not null default now()
 );
@@ -20,6 +21,9 @@ create table if not exists cards (
 create table if not exists admins (
   email text primary key
 );
+
+-- For a project created before the column existed. Harmless on a fresh one.
+alter table cards add column if not exists illustration text;
 
 -- search_path is pinned: a mutable one lets a role with a schema of its own
 -- shadow now() for this function.
@@ -70,7 +74,7 @@ drop policy if exists cards_insert_admin on cards;
 create policy cards_insert_admin on cards
   for insert with check (is_admin());
 
--- No delete policy at all: the 91 ids are printed on paper and on the QR codes.
+-- No delete policy at all: the 39 ids are printed on paper and on the QR codes.
 -- Deleting a row would break a card that is already in a family's hands.
 
 drop policy if exists admins_read_self on admins;

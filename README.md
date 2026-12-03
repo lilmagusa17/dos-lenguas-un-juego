@@ -28,27 +28,46 @@ link de YouTube, marcar inicio y fin desde el reproductor, y guardar.
 | Ruta | Para quién | Qué hace |
 |---|---|---|
 | `/c/[id]` | Familias | La carta: video en bucle, Repetir, 0.5×, Comprobar en pistas |
-| `/admin` | Equipo | Cuadrícula de las 91 cartas con su estado (sin video / listo) |
-| `/admin/imprimir` | Equipo | Hoja A4 con todos los QR, para imprimir antes de tener videos |
+| `/admin` | Equipo | Cuadrícula de las 39 cartas con su estado (sin video / listo) |
+| `/admin/imprimir` | Equipo | Hoja A4 con los QR de las 30 cartas de juego, para imprimir antes de tener videos |
 | `/login` | Equipo | Magic link de Supabase; solo correos en la tabla `admins` |
 
 ## El mazo
 
-91 cartas, y sus ids están impresos en papel: **nunca cambian**.
+39 cartas, y sus ids están impresos en papel: **nunca cambian**.
 
 | Tipo | Nivel | IDs | Cantidad |
 |---|---|---|---|
-| Juego | N1 Playa (letras) | `n1-01` … `n1-27` | 27 |
-| Juego | N2 Jungla (palabras) | `n2-01` … `n2-20` | 20 |
-| Juego | N3 Cueva (verbos) | `n3-01` … `n3-20` | 20 |
-| Pista | N1 | `p-11` … `p-18` | 8 |
-| Pista | N2 | `p-21` … `p-28` | 8 |
-| Pista | N3 | `p-31` … `p-38` | 8 |
+| Juego | N1 Playa (letras) | `n1-01` … `n1-10` | 10 |
+| Juego | N2 Jungla (palabras) | `n2-01` … `n2-10` | 10 |
+| Juego | N3 Cueva (verbos) | `n3-01` … `n3-10` | 10 |
+| Pista | N1 | `p-11` … `p-13` | 3 |
+| Pista | N2 | `p-21` … `p-23` | 3 |
+| Pista | N3 | `p-31` … `p-33` | 3 |
+
+Diez cartas de juego por nivel, una por casilla del tablero
+(`GAME_CARDS_PER_LEVEL` en [`src/lib/seed.ts`](src/lib/seed.ts)), y tres
+cartas-pista por nivel. Las cartas-pista impresas **no llevan QR**: la hoja de
+`/admin/imprimir` trae solo las 30 de juego.
 
 Las pistas N3 son oraciones con el molde `[nombre] + verbo + número + cosa`
-("Tres gatos comen"), armadas solo con palabras que ya existen en las cartas
-`n2-*` y `n3-*`. Su respuesta debe coincidir con el arreglo `RESPUESTA[][]` del
-firmware del cofre (`sketch.ino`); `npm run check:clues` lo verifica.
+("Luis ve dos casas"), armadas solo con palabras que ya existen en las cartas
+`n2-*` y `n3-*`. Su respuesta debe coincidir con el arreglo `RESPUESTA[3][3]` del
+firmware del cofre ([`juego/juego.ino`](juego/juego.ino)); `npm run check:clues`
+lo verifica.
+
+### Colores de nivel
+
+| Nivel | Color base | Texto encima | Variante oscura (sobre blanco) |
+|---|---|---|---|
+| N1 Playa | `#ED843A` | `#1D1D1D` | `#A9531A` |
+| N2 Jungla | `#93AD2D` | `#1D1D1D` | `#5C6E14` |
+| N3 Cueva | `#8E5E8F` | `#FFFFFF` | `#8E5E8F` |
+
+Salen de los tokens `--level-*` de [`globals.css`](src/app/globals.css) y de
+`LEVEL_THEME` en [`src/lib/levels.ts`](src/lib/levels.ts); nunca se escriben a
+mano en un componente. `src/lib/a11y.test.ts` falla si alguna combinación deja
+de pasar AA.
 
 ## Arranque local
 
@@ -69,7 +88,7 @@ El esquema, las políticas RLS y la vista `cards_public` están en
 de Supabase. Después:
 
 ```bash
-npm run seed      # crea las 91 filas antes de que exista un solo video
+npm run seed      # crea las 39 filas antes de que exista un solo video
 ```
 
 El seed es idempotente: hace upsert por id y **no toca** `youtube_id`, `start_s`
@@ -91,9 +110,9 @@ insert into admins (email) values ('tu-correo@icesi.edu.co');
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
-| `npm run seed` | Siembra las 91 cartas |
-| `npm run check:clues` | Verifica el CSV de pistas contra `RESPUESTA[][]` de `sketch.ino` |
-| `npm run test` | 127 pruebas unitarias (Vitest) |
+| `npm run seed` | Siembra las 39 cartas |
+| `npm run check:clues` | Verifica el CSV de pistas contra `RESPUESTA[3][3]` de `juego/juego.ino` |
+| `npm run test` | 125 pruebas unitarias (Vitest) |
 | `npm run test:e2e` | 20 pruebas e2e en viewport de celular (Playwright, Supabase falso) |
 | `npm run test:rls` | Prueba RLS contra el proyecto real con la anon key |
 | `npm run typecheck` | `tsc --noEmit` |
@@ -109,7 +128,7 @@ cuenta, red ni proyecto en la nube.
   (no hay grant de esa columna). `npm run test:rls` lo comprueba con la misma
   anon key que va en el bundle del navegador.
 - Escribir exige un correo presente en `admins`, vía la función `is_admin()`.
-- Nadie puede borrar cartas: no hay política de delete, porque los 91 ids ya
+- Nadie puede borrar cartas: no hay política de delete, porque los 39 ids ya
   están impresos.
 - **Mantener `next` parcheado.** Vercel rechaza el build con una versión
   vulnerable, y el middleware es justo lo que protege `/admin`.

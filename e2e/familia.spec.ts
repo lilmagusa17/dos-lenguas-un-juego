@@ -15,7 +15,7 @@ test('escanear la carta abre el video y lo repite en bucle', async ({ page }) =>
   await page.goto('/c/n2-01');
 
   await expect(page.getByText('Nivel 2 · Jungla')).toBeVisible();
-  await expect(page.getByText('caballo')).toBeVisible();
+  await expect(page.getByText('sol')).toBeVisible();
   await expect(page.getByTestId('fake-player')).toBeVisible();
 
   // The clip starts where the admin marked it, not at the top of the video.
@@ -68,7 +68,7 @@ test('una carta sin video lo dice con amabilidad, sin botones que no sirven', as
 });
 
 test('un id que no está impreso no existe', async ({ page }) => {
-  for (const id of ['n9-99', 'p-19', 'n2-5']) {
+  for (const id of ['n9-99', 'p-14', 'n2-5']) {
     const response = await page.goto(`/c/${id}`);
     expect(response?.status()).toBe(404);
   }

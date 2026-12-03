@@ -3,10 +3,14 @@
 @tailwind utilities;
 
 /**
- * Design tokens. The three level colours are the bright version of the borders
- * printed on the board, so a child matches the card edge in their hand to the
- * header on screen. Text is always --ink, never white: that is what lets the
- * fills be this bright and still pass AA.
+ * Design tokens. The three level colours are the official ones: the same
+ * orange, green and purple printed on the board and the cards, so a child
+ * matches the card edge in their hand to the header on screen.
+ *
+ * Text on a level fill is --level-on, never --ink and never plain white: white
+ * on the orange or the green is ~2.6:1 and fails AA, so those carry near-black
+ * and only the purple carries white. --level-ink is the dark variant, for small
+ * text or an icon on white.
  */
 :root {
   --sky-50: #eaf6ff;
@@ -25,34 +29,41 @@
 
   --paper: #ffffff;
 
-  --level-1: #ff7a4d;
-  --level-1-soft: #ffe3d8;
-  --level-1-ink: #c9381a;
-  --level-2: #3da9fc;
-  --level-2-soft: #d9ecff;
-  --level-2-ink: #1557a5;
-  --level-3: #c77dff;
-  --level-3-soft: #f0e1ff;
-  --level-3-ink: #7524a8;
+  --level-1: #ed843a;          /* Playa, naranja */
+  --level-1-on: #1d1d1d;
+  --level-1-soft: #fceee5;
+  --level-1-ink: #a9531a;
+  --level-2: #93ad2d;          /* Jungla, verde */
+  --level-2-on: #1d1d1d;
+  --level-2-soft: #f3f6e3;
+  --level-2-ink: #5c6e14;
+  --level-3: #8e5e8f;          /* Cueva, morado */
+  --level-3-on: #ffffff;
+  --level-3-soft: #f8f2f8;
+  --level-3-ink: #8e5e8f;
 
   /* Defaults, so a page with no data-level still renders something sane. */
   --level: var(--level-2);
+  --level-on: var(--level-2-on);
   --level-soft: var(--level-2-soft);
   --level-ink: var(--level-2-ink);
 }
 
 [data-level='1'] {
   --level: var(--level-1);
+  --level-on: var(--level-1-on);
   --level-soft: var(--level-1-soft);
   --level-ink: var(--level-1-ink);
 }
 [data-level='2'] {
   --level: var(--level-2);
+  --level-on: var(--level-2-on);
   --level-soft: var(--level-2-soft);
   --level-ink: var(--level-2-ink);
 }
 [data-level='3'] {
   --level: var(--level-3);
+  --level-on: var(--level-3-on);
   --level-soft: var(--level-3-soft);
   --level-ink: var(--level-3-ink);
 }
@@ -134,8 +145,11 @@ body {
   align-items: center;
   gap: 1.5mm;
   padding: 3mm;
-  /* Cut guides: a dashed box is enough to cut by, and prints light. */
-  border: 1px dashed #9aa0c4;
+  /* Cut guide and deck marker in one: the border is the level's colour, set
+     inline per cell. Printed in colour on purpose, and still cuttable in grey. */
+  border: 2px solid #9aa0c4;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
   background: #ffffff;
   border-radius: 2mm;
   break-inside: avoid;
@@ -167,17 +181,6 @@ body {
   color: #333333;
   text-align: center;
   overflow-wrap: anywhere;
-}
-
-/* The level colour, as a strip: it matches the card edge without using ink on a
-   full background, and the sheet still works printed in black and white. */
-.qr-tick {
-  position: absolute;
-  inset: auto 3mm 1.5mm 3mm;
-  height: 1.5mm;
-  border-radius: 1mm;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
 }
 
 @page {

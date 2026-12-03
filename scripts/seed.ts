@@ -1,6 +1,6 @@
 /**
- * Creates every card row before a single video exists: 67 game cards (27 + 20 +
- * 20) and 24 clues.
+ * Creates every card row before a single video exists: 30 game cards (10 per
+ * level, one per board square) and 9 clues (3 per level).
  *
  * Safe to run again: it upserts by id and never touches youtube_id, start_s or
  * end_s, so re-seeding after the team has configured videos does not wipe their
@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { config } from 'dotenv';
 import { diffAgainstFirmware, parseClueCsv } from '../src/lib/clues';
-import { GAME_CARDS_PER_LEVEL, buildSeedRows } from '../src/lib/seed';
+import { GAME_CARDS_PER_LEVEL, assertDeckSize, buildSeedRows } from '../src/lib/seed';
 
 config({ path: '.env.local' });
 
@@ -35,11 +35,15 @@ const clues = parseClueCsv(
 
 const drift = diffAgainstFirmware(clues);
 if (drift.length > 0) {
-  console.error('El CSV no coincide con RESPUESTA[][] de sketch.ino:');
+  console.error('El CSV no coincide con RESPUESTA[3][3] de juego/juego.ino:');
   for (const line of drift) console.error(`  ${line}`);
   console.error('Arregla uno de los dos antes de sembrar.');
   process.exit(1);
 }
+
+// Ten words per level or nothing: a short list would print a QR sheet with a
+// square missing, and the paper is what the family holds.
+assertDeckSize();
 
 const rows = buildSeedRows(undefined, clues);
 
@@ -50,13 +54,14 @@ const supabase = createClient(url, serviceKey, { auth: { persistSession: false }
 const { error } = await supabase
   .from('cards')
   .upsert(
-    rows.map(({ id, level, kind, word, show_word, answer, notes }) => ({
+    rows.map(({ id, level, kind, word, show_word, answer, illustration, notes }) => ({
       id,
       level,
       kind,
       word,
       show_word,
       answer,
+      illustration,
       notes,
     })),
     { onConflict: 'id', ignoreDuplicates: false },
@@ -67,9 +72,7 @@ if (error) {
   process.exit(1);
 }
 
-const perLevel = [1, 2, 3]
-  .map((l) => `N${l}: ${GAME_CARDS_PER_LEVEL[l as 1 | 2 | 3]}`)
-  .join(', ');
+const perLevel = [1, 2, 3].map((l) => `N${l}: ${GAME_CARDS_PER_LEVEL}`).join(', ');
 
 console.log(
   `Sembradas ${rows.length} cartas (${perLevel}) y ${clues.length} pistas.`,

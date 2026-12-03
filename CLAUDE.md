@@ -6,14 +6,28 @@ Proyecto final de Interacción Humano-Computador (Universidad Icesi, 2026-2).
 "Dos lenguas, un juego" es un juego de mesa cooperativo de bajo costo para que un **niño sordo** aprenda español escrito y su **papá o mamá oyente** aprenda Lengua de Señas Colombiana (LSC) al mismo tiempo.
 
 El juego físico tiene tres partes:
-1. **Tablero + cartas impresas**, con tres niveles:
-   - **N1 Playa:** letras. El adulto usa el alfabeto manual **solo para deletrear nombres**, por recomendación de una docente experta.
-   - **N2 Jungla:** palabras.
-   - **N3 Cueva:** verbos y acciones.
-2. **Cofre con Arduino Mega.** Tiene 3 cajas con servo, LCD, botones ✓/✗ y un teclado. Al pasar un nivel se abre su caja y la LCD dice qué carta-pista sacar. La respuesta de cada pista es un número del 1 al 9. Con los 3 números se arma el código que abre el cofre.
-3. **Esta app.** Cada carta trae un QR. Al escanearlo se ve el **video de la seña LSC** de esa carta. Es el "diccionario vivo" del juego.
+1. **Tablero + cartas impresas.** El tablero tiene **3 niveles de 10 casillas cada uno (30 en total)**, cada nivel con su color:
+   - **N1 Playa (naranja):** letras. El adulto usa el alfabeto manual **solo para deletrear nombres**, por recomendación de una docente experta.
+   - **N2 Jungla (verde):** palabras.
+   - **N3 Cueva (morado):** verbos y acciones.
+2. **Cofre con Arduino Mega.** Tiene **un solo servo, que abre la tapa del cofre**, más LCD, botones ✓/✗ y un teclado 4×4. Adentro hay 3 compartimentos **sin servo**, uno por nivel, y cada uno guarda el mazo de cartas-pista de su nivel. Al pasar un nivel, la LCD dice qué pista sacar ("Saca la PISTA 2"). La respuesta de cada pista es un número del 1 al 9. Con los 3 números se arma el código que se teclea para que el servo abra el cofre.
+3. **Esta app.** Cada carta de juego trae un QR. Al escanearlo se ve el **video de la seña LSC** de esa carta. Es el "diccionario vivo" del juego.
 
 El firmware del cofre (`sketch.ino`) es independiente de la app: no hay conexión entre los dos.
+
+## Identidad visual de los niveles
+
+Estos son los colores oficiales: son los del tablero, las cartas impresas y la app. Úsalos como tokens de Tailwind (`theme.extend.colors.level`), nunca escritos a mano en los componentes.
+
+| Nivel | Tema | Color base | Texto sobre el color base | Variante oscura (texto o ícono sobre blanco) |
+|---|---|---|---|---|
+| N1 | Playa | `#ED843A` naranja | `#1D1D1D` (6.4:1) | `#A9531A` (5.3:1) |
+| N2 | Jungla | `#93AD2D` verde | `#1D1D1D` (6.6:1) | `#5C6E14` (5.7:1) |
+| N3 | Cueva | `#8E5E8F` morado | `#FFFFFF` (5.1:1) | `#8E5E8F` (5.1:1) |
+
+- **Contraste AA:** el blanco sobre el naranja o el verde no pasa (≈2.6:1). En la app, el texto sobre N1 y N2 va oscuro. El reverso impreso de las cartas-pista usa blanco porque es un rótulo grande y decorativo, pero la app no debe copiarlo.
+- El color base va en fondos, bordes y encabezados. Para texto pequeño o íconos sobre blanco se usa la variante oscura.
+- El color nunca es la única señal: siempre va acompañado del nombre del nivel ("Nivel 1 · Playa").
 
 ## Usuarios y restricciones de diseño
 
@@ -31,7 +45,7 @@ El firmware del cofre (`sketch.ino`) es independiente de la app: no hay conexió
 ### 1. Vista pública de la carta: `/c/[id]`
 - Se abre al escanear el QR con la **cámara nativa** del celular. La app no necesita escáner propio.
 - Muestra:
-  - El encabezado del nivel, con el color de su tema (Playa, Jungla o Cueva).
+  - El encabezado del nivel, con su color y su nombre (ver "Identidad visual de los niveles").
   - El **clip de YouTube** recortado con inicio y fin, repitiéndose en bucle.
   - La **palabra escrita en grande**, salvo en las cartas-pista (ver abajo).
 - Controles:
@@ -48,7 +62,7 @@ El firmware del cofre (`sketch.ino`) es independiente de la app: no hay conexió
 - El flujo completo del admin es: escanear la carta física → editar → guardar, en menos de 1 minuto por carta.
 
 ### 3. Panel admin: `/admin`
-- Cuadrícula con todas las cartas y su estado: **sin video** o **listo**. Se filtra por nivel y por tipo.
+- Cuadrícula con todas las cartas y su estado: **sin video** o **listo**. Se filtra por nivel y por tipo. Cada tarjeta lleva el borde del color de su nivel.
 - **`/admin/imprimir`**: hoja imprimible con el QR de cada ID y su número. Así se imprime **antes** de tener los videos.
 
 ### 4. Login de admin: `/login`
@@ -68,6 +82,7 @@ create table cards (
   start_s      numeric(7,2),
   end_s        numeric(7,2),
   answer       smallint check (answer between 1 and 9), -- solo pistas; NUNCA en vista pública
+  illustration text,                    -- emoji de la carta impresa (pistas N2)
   notes        text,
   updated_at   timestamptz not null default now()
 );
@@ -82,24 +97,43 @@ create table admins (email text primary key);
 
 | Tipo | Nivel | IDs | Notas |
 |---|---|---|---|
-| Juego | N1 Playa | `n1-01` … `n1-NN` | Letras |
-| Juego | N2 Jungla | `n2-01` … `n2-NN` | Palabras |
-| Juego | N3 Cueva | `n3-01` … `n3-NN` | Verbos / acciones |
-| Pista | N1 | `p-11` … `p-18` | Nombre deletreado → nº de letras |
-| Pista | N2 | `p-21` … `p-28` | Palabra para armar → nº de letras |
-| Pista | N3 | `p-31` … `p-38` | Oración en español que el adulto hace en LSC → el número que contiene |
+| Juego | N1 Playa | `n1-01` … `n1-10` | Letras |
+| Juego | N2 Jungla | `n2-01` … `n2-10` | Palabras |
+| Juego | N3 Cueva | `n3-01` … `n3-10` | Verbos / acciones |
+| Pista | N1 | `p-11` … `p-13` | Nombre deletreado → nº de letras |
+| Pista | N2 | `p-21` … `p-23` | Palabra para armar → nº de letras |
+| Pista | N3 | `p-31` … `p-33` | Oración que el adulto hace en LSC → el número que contiene |
 
+- **Cartas de juego:** 10 por nivel por defecto, una por casilla del tablero. El número debe ser configurable en el seed (`GAME_CARDS_PER_LEVEL = 10`).
 - El QR codifica `https://<dominio>/c/<id>`. **El ID nunca cambia**: el contenido se edita en la app y no hay que reimprimir.
-- Las **cartas-pista** usan `show_word = false`, porque la palabra escrita resolvería el reto. En su lugar muestran un botón **Comprobar**, que revela la palabra o la acción para verificar la ortografía después de intentarlo. En N1 y N2 nunca revela el número. La respuesta (`answer`) es solo de referencia para el admin.
+
+### Cartas-pista (mini retos)
+
+Son **3 por nivel, 9 en total**. El contenido está en `cartas-pista-contenido.csv`, y el seed debe cargarlo desde ese archivo. La fuente de verdad es el arreglo `RESPUESTA[3][3]` de `sketch.ino`: si una cambia, hay que actualizar la otra.
+
+| ID | Nº en LCD | Reto | Respuesta |
+|---|---|---|---|
+| `p-11` | 1 | ANA | 3 |
+| `p-12` | 2 | LUIS | 4 |
+| `p-13` | 3 | SOFÍA | 5 |
+| `p-21` | 1 | ☀️ SOL | 3 |
+| `p-22` | 2 | 🏠 CASA | 4 |
+| `p-23` | 3 | 🐶 PERRO | 5 |
+| `p-31` | 1 | Luis ve dos casas | 2 |
+| `p-32` | 2 | Ana tiene tres perros | 3 |
+| `p-33` | 3 | Sofía dibuja cuatro soles | 4 |
+
+- **Diseño impreso.** Las cartas son rectangulares y horizontales (85×60 mm), con esquinas redondeadas:
+  - **Frente:** blanco con borde grueso del color del nivel. Lleva **solo el reto** y un número pequeño (1–3) en la esquina superior izquierda. En N2 es el dibujo, con la palabra pequeña, gris y al revés para comprobarla.
+  - **Reverso:** color sólido del nivel con la palabra "PISTA".
+  - Las cartas-pista impresas **no llevan QR**. Las rutas `/c/p-*` existen por si se agregan después, y en la app se ven con ese mismo estilo: tarjeta blanca con borde del color del nivel.
+- Las cartas-pista usan `show_word = false`, porque la palabra escrita resolvería el reto. En su lugar muestran un botón **Comprobar**, que revela la palabra o la oración después de intentarlo. En N1 y N2 nunca revela el número. La respuesta (`answer`) es solo de referencia para el admin.
 - **Pistas N3 (oraciones):**
-  - Molde: `[nombre] + verbo + número + cosa`, p. ej. "Dos pájaros vuelan" o "Ana come tres manzanas". Integra los tres niveles: el nombre se deletrea (N1), la cosa sale de las cartas N2 y el verbo de las cartas N3.
-  - Solo usa palabras que ya existen en las cartas `n2-*` y `n3-*`. El número va del 1 al 9 y se imprime **en letras** ("tres", no "3").
+  - Molde: `[nombre] + verbo + número + cosa`. Integra los tres niveles: el nombre viene de N1, la cosa de N2 y el verbo de N3.
+  - Solo usa nombres de las pistas N1 y palabras que existan en las cartas `n2-*` y `n3-*`. El número va del 1 al 9 y se imprime **en letras** ("tres", no "3").
   - `word` guarda la oración tal como está impresa. `answer` es el número.
-  - El video muestra la oración completa en LSC, incluida la seña del número. La vista pública no muestra la oración escrita hasta pulsar **Comprobar**.
-  - Excepción: en N3, **Comprobar** revela la oración completa, con el número en letras. Es intencional: se pulsa después de que el niño respondió, y sirve para que lea las palabras que ya conoce.
-  - Flujo en el juego: el adulto lee la carta y hace la oración en señas, el niño muestra con los dedos cuántos son, y al final voltean la carta (o pulsan **Comprobar**) para que el niño lea la oración.
-- El contenido de las 24 cartas-pista (palabra, respuesta e ilustración) está en `cartas-pista-contenido.csv`. El seed debe cargarlo desde ese archivo. **Las filas N3 (`p-31` … `p-38`) deben reescribirse como oraciones** según las reglas de arriba. La fuente de verdad es el arreglo `RESPUESTA[][]` de `sketch.ino`: si una cambia, hay que actualizar la otra.
-- La cantidad de cartas de juego por nivel (`NN`) la define el equipo. Debe ser configurable en el seed.
+  - **Comprobar** en N3 revela la oración completa, con el número en letras. Es intencional: se pulsa después de que el niño respondió, y sirve para que lea las palabras que ya conoce.
+  - Flujo en el juego: el adulto lee la carta y hace la oración en señas, el niño muestra con los dedos cuántos son, y al final voltean la carta para que el niño lea la oración.
 
 ## Detalles técnicos
 
@@ -109,12 +143,12 @@ create table admins (email text primary key);
   - Parámetros: `playsinline=1`, `mute=1` (necesario para autoplay en móvil), `rel=0`, `controls=0` y controles propios.
   - `setPlaybackRate(0.5)` para la cámara lenta.
   - **No descargar ni volver a subir videos.** Solo embeber con inicio y fin.
-- **QR:** generarlos en el cliente con `qrcode` (SVG) en `/admin/imprimir`. Hoja A4 con 12–16 por página, cada uno con su ID legible.
+- **QR:** generarlos en el cliente con `qrcode` (SVG) en `/admin/imprimir`. Hoja A4 con 12–16 por página, cada uno con su ID legible y el borde del color del nivel.
 - **Rendimiento:**
   - La ruta `/c/[id]` se renderiza en el servidor con los datos de la carta.
   - El iframe de YouTube carga solo después del primer render.
   - Sin librerías de UI pesadas.
-- **Accesibilidad:** contraste AA, `lang="es-CO"` y foco visible. La palabra se muestra tal como aparece impresa en la carta.
+- **Accesibilidad:** contraste AA (ver la tabla de colores), `lang="es-CO"` y foco visible. La palabra se muestra tal como aparece impresa en la carta.
 
 ## Fuera de alcance
 
@@ -127,9 +161,10 @@ create table admins (email text primary key);
 
 - [ ] Escanear un QR impreso con la cámara del celular abre `/c/[id]` y reproduce el clip en bucle.
 - [ ] Un admin configura una carta nueva (link + inicio + fin) desde el celular en menos de 1 min.
+- [ ] Los colores de nivel salen de los tokens de Tailwind y todo texto sobre ellos pasa AA.
+- [ ] El seed crea 10 cartas de juego por nivel (30) y las 9 cartas-pista del CSV.
 - [ ] Las cartas-pista solo muestran la palabra después de pulsar **Comprobar**, y nunca muestran la respuesta (salvo el número en letras dentro de la oración N3).
 - [ ] El campo de texto del admin acepta una oración completa para las pistas N3.
-- [ ] Las filas N3 de `cartas-pista-contenido.csv` son oraciones con el molde acordado.
 - [ ] `/admin/imprimir` genera la hoja con todos los QR antes de que existan videos.
 - [ ] Una carta sin video muestra un estado vacío amable.
 - [ ] La escritura está bloqueada por RLS para quien no es admin (verificado con una sesión anónima).

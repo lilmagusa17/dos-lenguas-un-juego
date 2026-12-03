@@ -13,8 +13,12 @@ const MINT = '#5FD9A6'; // --mint-400, the "listo" state
 describe('the palette passes AA', () => {
   const levels: Level[] = [1, 2, 3];
 
-  it.each(levels)('level %i carries ink text on its bright fill', (level) => {
-    expect(contrastRatio(LEVEL_THEME[level].color, INK)).toBeGreaterThanOrEqual(4.5);
+  it.each(levels)('level %i carries its own text colour on its fill', (level) => {
+    // Not one ink for all three: dark on the orange and the green, white on the
+    // purple. That is the only combination where all three pass.
+    expect(contrastRatio(LEVEL_THEME[level].color, LEVEL_THEME[level].on)).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 
   it.each(levels)('level %i has an ink colour readable on white', (level) => {
@@ -37,10 +41,16 @@ describe('the palette passes AA', () => {
     expect(contrastRatio(INK, WHITE)).toBeGreaterThanOrEqual(7);
   });
 
-  it('white text on the bright fills would fail, which is why we do not use it', () => {
-    // Documents the decision: the ink rides on top, the background does not.
+  it('white text on the orange and the green fails, which is why they carry dark text', () => {
+    // Documents the decision. The printed back of a clue card does use white on
+    // these two, because it is one big decorative label; the app does not.
     expect(contrastRatio(LEVEL_THEME[1].color, WHITE)).toBeLessThan(4.5);
+    expect(contrastRatio(LEVEL_THEME[2].color, WHITE)).toBeLessThan(4.5);
     expect(contrastRatio(GOLD, WHITE)).toBeLessThan(4.5);
+
+    // And the cave is the one that carries white rather than the page ink.
+    expect(LEVEL_THEME[3].on).toBe(WHITE);
+    expect(contrastRatio(LEVEL_THEME[3].color, INK)).toBeLessThan(4.5);
   });
 });
 
@@ -50,7 +60,7 @@ describe('contrastRatio', () => {
   });
 
   it('is 1 for a colour against itself', () => {
-    expect(contrastRatio('#3DA9FC', '#3DA9FC')).toBeCloseTo(1, 5);
+    expect(contrastRatio('#93AD2D', '#93AD2D')).toBeCloseTo(1, 5);
   });
 
   it('does not care about the order of the arguments', () => {

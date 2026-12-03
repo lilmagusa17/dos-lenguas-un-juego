@@ -93,13 +93,13 @@ describe('countCards', () => {
 
 describe('sortCards', () => {
   it('follows the deck: games by level and number, then the clues', () => {
-    const shuffled = [card('p-11'), card('n3-02'), card('n1-02'), card('n1-01'), card('p-38')];
+    const shuffled = [card('p-11'), card('n3-02'), card('n1-02'), card('n1-01'), card('p-33')];
     expect(sortCards(shuffled).map((c) => c.id)).toEqual([
       'n1-01',
       'n1-02',
       'n3-02',
       'p-11',
-      'p-38',
+      'p-33',
     ]);
   });
 

@@ -98,7 +98,9 @@ function SpeedButton({
       style={{
         minHeight: 56,
         fontSize: 16,
-        color: 'var(--ink)',
+        // Pressed, the button is filled with the level colour, so its text
+        // follows that fill instead of the page ink.
+        color: active ? 'var(--level-on)' : 'var(--ink)',
         background: active ? 'var(--level)' : 'var(--paper)',
         border: active ? '2px solid var(--level)' : '2px solid var(--sand-200)',
         fontWeight: active ? 800 : 700,

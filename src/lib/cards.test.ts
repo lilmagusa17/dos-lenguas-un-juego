@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardStatus, clueNumber, parseCardId } from './cards';
 import { levelTheme } from './levels';
-import { buildSeedRows } from './seed';
+import { GAME_CARDS_PER_LEVEL, assertDeckSize, buildSeedRows } from './seed';
 import { GAME_WORDS, N1_LETTERS, N2_WORDS, N3_VERBS } from '#data/vocabulario';
 import { parseClueCsv } from './clues';
 import { readFileSync } from 'node:fs';
@@ -15,11 +15,12 @@ describe('parseCardId', () => {
 
   it('reads a clue card', () => {
     expect(parseCardId('p-31')).toEqual({ level: 3, kind: 'clue', index: 1 });
-    expect(parseCardId('p-18')).toEqual({ level: 1, kind: 'clue', index: 8 });
+    expect(parseCardId('p-13')).toEqual({ level: 1, kind: 'clue', index: 3 });
   });
 
   it('rejects anything that is not a printed id', () => {
-    for (const id of ['', 'n4-01', 'n2-5', 'p-41', 'p-19', 'p-10', 'N2-05', '../etc/passwd']) {
+    // p-14 was a real id when each level had eight clues; three per level now.
+    for (const id of ['', 'n4-01', 'n2-5', 'p-41', 'p-14', 'p-10', 'N2-05', '../etc/passwd']) {
       expect(parseCardId(id)).toBeNull();
     }
   });
@@ -36,7 +37,7 @@ describe('cardStatus', () => {
 describe('clueNumber', () => {
   it('gives the number printed on the card', () => {
     expect(clueNumber('p-31')).toBe('31');
-    expect(clueNumber('p-18')).toBe('18');
+    expect(clueNumber('p-13')).toBe('13');
   });
 
   it('is nothing for a game card', () => {
@@ -48,7 +49,7 @@ describe('levelTheme', () => {
   it('names each level and its icon', () => {
     expect(levelTheme(1).name).toBe('Playa');
     expect(levelTheme(2).icon).toBe('leaf');
-    expect(levelTheme(3).color).toBe('#C77DFF');
+    expect(levelTheme(3).color).toBe('#8E5E8F');
   });
 
   it('throws outside 1..3 instead of rendering an unthemed card', () => {
@@ -62,18 +63,18 @@ describe('buildSeedRows', () => {
     readFileSync(join(process.cwd(), 'data', 'cartas-pista-contenido.csv'), 'utf8'),
   );
 
-  it('builds the whole printed deck: 27 + 20 + 20 game cards and 24 clues', () => {
+  it('builds the whole printed deck: 10 game cards per level and 3 clues per level', () => {
     const rows = buildSeedRows(GAME_WORDS, clues);
-    expect(rows.filter((r) => r.kind === 'game')).toHaveLength(67);
-    expect(rows.filter((r) => r.kind === 'clue')).toHaveLength(24);
-    expect(rows).toHaveLength(91);
+    expect(rows.filter((r) => r.kind === 'game')).toHaveLength(30);
+    expect(rows.filter((r) => r.kind === 'clue')).toHaveLength(9);
+    expect(rows).toHaveLength(39);
   });
 
   it('numbers each level from 01, so n2-01 is the first word of its sheet', () => {
     const rows = buildSeedRows(GAME_WORDS, clues);
     expect(rows.find((r) => r.id === 'n1-01')?.word).toBe(N1_LETTERS[0]);
     expect(rows.find((r) => r.id === 'n2-01')?.word).toBe(N2_WORDS[0]);
-    expect(rows.find((r) => r.id === 'n3-20')?.word).toBe(N3_VERBS[19]);
+    expect(rows.find((r) => r.id === 'n3-10')?.word).toBe(N3_VERBS[9]);
   });
 
   it('never repeats an id, because the id is printed on paper', () => {
@@ -104,8 +105,28 @@ describe('buildSeedRows', () => {
     expect(rows.map((r) => r.id)).toEqual(['n1-01', 'n2-01', 'n2-02']);
   });
 
+  it('gives the N2 clue its printed emoji and leaves the rest without one', () => {
+    const rows = buildSeedRows(GAME_WORDS, clues);
+    expect(rows.find((r) => r.id === 'p-21')?.illustration).toBe('☀️');
+    expect(rows.find((r) => r.id === 'p-11')?.illustration).toBeNull();
+    expect(rows.find((r) => r.id === 'n2-01')?.illustration).toBeNull();
+  });
+
   it('refuses a level with more cards than a two-digit id can print', () => {
     const tooMany = Array.from({ length: 100 }, (_, i) => `w${i}`);
     expect(() => buildSeedRows({ 1: tooMany, 2: [], 3: [] }, [])).toThrow(RangeError);
+  });
+});
+
+describe('assertDeckSize', () => {
+  it('accepts the shipped deck: ten cards per level, one per board square', () => {
+    expect(GAME_CARDS_PER_LEVEL).toBe(10);
+    expect(() => assertDeckSize()).not.toThrow();
+  });
+
+  it('refuses a level with a square missing, instead of printing a hole', () => {
+    expect(() => assertDeckSize({ 1: ['a'], 2: GAME_WORDS[2], 3: GAME_WORDS[3] })).toThrow(
+      /nivel 1: hay 1 palabras/,
+    );
   });
 });

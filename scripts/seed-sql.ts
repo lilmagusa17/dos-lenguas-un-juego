@@ -16,7 +16,7 @@ const clues = parseClueCsv(
 
 const drift = diffAgainstFirmware(clues);
 if (drift.length > 0) {
-  console.error('El CSV no coincide con RESPUESTA[][] de sketch.ino:');
+  console.error('El CSV no coincide con RESPUESTA[3][3] de juego/juego.ino:');
   for (const line of drift) console.error(`  ${line}`);
   process.exit(1);
 }
@@ -27,11 +27,11 @@ const q = (v: string | number | boolean | null) =>
 const rows = buildSeedRows(undefined, clues);
 const values = rows
   .map((r) =>
-    `  (${[r.id, r.level, r.kind, r.word, r.show_word, r.answer, r.notes].map(q).join(', ')})`,
+    `  (${[r.id, r.level, r.kind, r.word, r.show_word, r.answer, r.illustration, r.notes].map(q).join(', ')})`,
   )
   .join(',\n');
 
-console.log(`insert into cards (id, level, kind, word, show_word, answer, notes) values
+console.log(`insert into cards (id, level, kind, word, show_word, answer, illustration, notes) values
 ${values}
 on conflict (id) do update set
   level      = excluded.level,
@@ -39,4 +39,5 @@ on conflict (id) do update set
   word       = excluded.word,
   show_word  = excluded.show_word,
   answer     = excluded.answer,
+  illustration = excluded.illustration,
   notes      = excluded.notes;`);

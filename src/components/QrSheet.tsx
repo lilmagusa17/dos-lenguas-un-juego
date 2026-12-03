@@ -82,7 +82,9 @@ export function QrSheet({ cards }: { cards: QrCard[] }) {
             {page.map((card) => {
               const theme = LEVEL_THEME[card.level];
               return (
-                <div key={card.id} className="qr-cell">
+                // The cut guide is the level's own colour, so a cut-out cell
+                // can be matched to its deck before it is glued to a card.
+                <div key={card.id} className="qr-cell" style={{ borderColor: theme.color }}>
                   <div
                     className="qr-code"
                     // qrcode returns an <svg> string it built itself: no user
@@ -93,7 +95,6 @@ export function QrSheet({ cards }: { cards: QrCard[] }) {
                   <p className="qr-word">
                     {card.kind === 'clue' ? `Pista · ${card.word ?? ''}` : (card.word ?? '')}
                   </p>
-                  <span className="qr-tick" style={{ background: theme.color }} aria-hidden="true" />
                 </div>
               );
             })}

@@ -18,7 +18,12 @@ export default async function PrintPage() {
   if (!email) redirect('/login?next=/admin/imprimir');
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from('cards').select('id, level, word, kind');
+  // Game cards only: the printed clue cards carry no QR — their text is the
+  // puzzle, and the route /c/p-* exists only in case one is added later.
+  const { data, error } = await supabase
+    .from('cards')
+    .select('id, level, word, kind')
+    .eq('kind', 'game');
   if (error) throw error;
 
   return (
@@ -29,8 +34,9 @@ export default async function PrintPage() {
         </Link>
         <h1 className="m-0 text-3xl font-black">Hoja de QR</h1>
         <p className="m-0 text-base font-bold" style={{ color: 'var(--ink-soft)' }}>
-          Imprime en A4 al 100 %, sin ajustar al papel. Corta por las guías y pega cada QR en su
-          carta: el id nunca cambia, así que no hay que reimprimir cuando se edite el video.
+          Imprime en A4 al 100 %, sin ajustar al papel. Corta por las guías —cada una lleva el
+          color de su nivel— y pega cada QR en su carta: el id nunca cambia, así que no hay que
+          reimprimir cuando se edite el video. Las cartas-pista no llevan QR.
         </p>
       </header>
 

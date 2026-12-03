@@ -16,9 +16,9 @@ const csv = readFileSync(CSV_PATH, 'utf8');
 const HEADER = 'id,word,answer,illustration,notes\n';
 
 describe('parseClueCsv', () => {
-  it('reads the 24 clue cards', () => {
+  it('reads the nine clue cards', () => {
     const rows = parseClueCsv(csv);
-    expect(rows).toHaveLength(24);
+    expect(rows).toHaveLength(9);
     expect(rows.map((r) => r.id)).toEqual([...CLUE_IDS]);
   });
 
@@ -36,6 +36,8 @@ describe('parseClueCsv', () => {
   });
 
   it('refuses an unknown id', () => {
+    // p-14 was real when each level had eight clues; three per level now.
+    expect(() => parseClueCsv(HEADER + 'p-14,SARA,4,x,\n')).toThrow(/id inválido/);
     expect(() => parseClueCsv(HEADER + 'p-99,ANA,3,x,\n')).toThrow(/id inválido/);
   });
 
@@ -49,18 +51,23 @@ describe('parseClueCsv', () => {
 });
 
 describe('the CSV against the firmware', () => {
-  it('matches RESPUESTA[][] from sketch.ino, card by card', () => {
+  it('matches RESPUESTA[3][3] from juego/juego.ino, card by card', () => {
     expect(diffAgainstFirmware(parseClueCsv(csv))).toEqual([]);
   });
 
   it('reports the mismatch when one of them drifts', () => {
     const rows = parseClueCsv(csv).map((r) => (r.id === 'p-31' ? { ...r, answer: 9 } : r));
-    expect(diffAgainstFirmware(rows)).toEqual(['p-31: el CSV dice 9 y sketch.ino dice 3']);
+    expect(diffAgainstFirmware(rows)).toEqual(['p-31: el CSV dice 9 y juego.ino dice 2']);
   });
 
   it('covers every clue card the chest knows about', () => {
-    expect(CLUE_IDS).toHaveLength(24);
-    expect(FIRMWARE_ANSWERS.flat()).toHaveLength(24);
+    expect(CLUE_IDS).toHaveLength(9);
+    expect(FIRMWARE_ANSWERS.flat()).toHaveLength(9);
+    expect(CLUE_IDS).toEqual([
+      'p-11', 'p-12', 'p-13',
+      'p-21', 'p-22', 'p-23',
+      'p-31', 'p-32', 'p-33',
+    ]);
   });
 });
 
@@ -69,6 +76,10 @@ describe('validateN3Sentence', () => {
     expect(validateN3Sentence('Ana busca tres lápices', 3).ok).toBe(true);
     expect(validateN3Sentence('Dos patos caminan', 2).ok).toBe(true);
     expect(validateN3Sentence('Tres gatos juegan en la silla', 3).ok).toBe(true);
+    // The three printed sentences: the mould at its shortest.
+    expect(validateN3Sentence('Luis ve dos casas', 2).ok).toBe(true);
+    expect(validateN3Sentence('Ana tiene tres perros', 3).ok).toBe(true);
+    expect(validateN3Sentence('Sofía dibuja cuatro soles', 4).ok).toBe(true);
   });
 
   it('catches a digit where the word should be', () => {
@@ -120,11 +131,11 @@ describe('validateN3Sentence', () => {
   });
 });
 
-describe('the eight N3 sentences actually shipped', () => {
+describe('the three N3 sentences actually shipped', () => {
   const n3 = parseClueCsv(csv).filter((r) => r.id.startsWith('p-3'));
 
-  it('has all eight', () => {
-    expect(n3).toHaveLength(8);
+  it('has all three', () => {
+    expect(n3).toHaveLength(3);
   });
 
   it.each(n3)('$id "$word" follows the mould', ({ word, answer }) => {

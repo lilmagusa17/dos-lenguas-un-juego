@@ -20,9 +20,9 @@ test('con el enlace del correo entra y ve el estado del mazo', async ({ page }) 
 
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'Cartas', exact: true })).toBeVisible();
-  // 91 cartas, 3 con video en la semilla de prueba.
-  await expect(page.getByText('3 de 91 con video.')).toBeVisible();
-  await expect(page.getByText('Faltan 88.')).toBeVisible();
+  // 39 cartas (30 de juego + 9 pistas), 3 con video en la semilla de prueba.
+  await expect(page.getByText('3 de 39 con video.')).toBeVisible();
+  await expect(page.getByText('Faltan 36.')).toBeVisible();
 });
 
 test('los filtros son enlaces y recortan la cuadrícula', async ({ page }) => {
@@ -30,8 +30,8 @@ test('los filtros son enlaces y recortan la cuadrícula', async ({ page }) => {
 
   await page.getByRole('link', { name: 'N1 Playa' }).click();
   await expect(page).toHaveURL(/nivel=1/);
-  // 27 letras + 8 pistas de N1.
-  await expect(page.getByRole('heading', { name: '35 de 91 cartas' })).toBeVisible();
+  // 10 letras + 3 pistas de N1.
+  await expect(page.getByRole('heading', { name: '13 de 39 cartas' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Listas' }).click();
   await expect(page).toHaveURL(/nivel=1.*estado=listo/);
@@ -106,29 +106,29 @@ test('el campo de la pista N3 acepta una oración completa y la guarda', async (
   request,
 }) => {
   await loginAsAdmin(page);
-  await page.goto('/c/p-38');
+  await page.goto('/c/p-33');
 
   const field = page.getByRole('textbox', { name: /Oración de la pista/ });
-  await expect(field).toHaveValue('Tres ovejas descansan');
+  await expect(field).toHaveValue('Sofía dibuja cuatro soles');
 
-  await field.fill('Tres perros descansan');
+  await field.fill('Sofía busca cuatro soles');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText(/Guardado/)).toBeVisible();
 
-  const stored = await storedCard(request, 'p-38');
-  expect(stored.word).toBe('Tres perros descansan');
+  const stored = await storedCard(request, 'p-33');
+  expect(stored.word).toBe('Sofía busca cuatro soles');
   // A clue can never be talked into showing its text.
   expect(stored.show_word).toBe(false);
 });
 
 test('avisa cuando la oración se sale del molde, sin impedir guardarla', async ({ page }) => {
   await loginAsAdmin(page);
-  await page.goto('/c/p-38');
+  await page.goto('/c/p-33');
 
-  await page.getByRole('textbox', { name: /Oración de la pista/ }).fill('Cinco ovejas descansan');
+  await page.getByRole('textbox', { name: /Oración de la pista/ }).fill('Cinco perros caminan');
 
   await expect(page.getByText(/Revisa la oración/)).toBeVisible();
-  await expect(page.getByText(/la respuesta de la carta es 3/)).toBeVisible();
+  await expect(page.getByText(/la respuesta de la carta es 4/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Guardar' })).toBeEnabled();
 });
 
@@ -136,12 +136,14 @@ test('la hoja de QR sale completa antes de que existan los videos', async ({ pag
   await loginAsAdmin(page, '/admin/imprimir');
 
   await expect(page.getByRole('heading', { name: 'Hoja de QR' })).toBeVisible();
-  await expect(page.getByText('91 cartas · 6 páginas A4')).toBeVisible();
+  // Only the 30 game cards: the printed clue cards carry no QR.
+  await expect(page.getByText('30 cartas · 2 páginas A4')).toBeVisible();
 
   // One drawn QR per printed card, each with its id beside it.
-  await expect(page.locator('.qr-code svg')).toHaveCount(91, { timeout: 30_000 });
+  await expect(page.locator('.qr-code svg')).toHaveCount(30, { timeout: 30_000 });
   await expect(page.locator('.qr-cell').first()).toContainText('n1-01');
-  await expect(page.locator('.qr-cell').last()).toContainText('p-38');
+  await expect(page.locator('.qr-cell').last()).toContainText('n3-10');
+  await expect(page.locator('.qr-cell', { hasText: 'p-' })).toHaveCount(0);
 });
 
 test('desde la cuadrícula se llega a la carta y se vuelve', async ({ page }) => {
@@ -151,7 +153,7 @@ test('desde la cuadrícula se llega a la carta y se vuelve', async ({ page }) =>
   await page.getByRole('link', { name: /p-31/ }).click();
 
   await expect(page).toHaveURL(/\/c\/p-31$/);
-  await expect(page.getByText(/Respuesta del cofre: 3/)).toBeVisible();
+  await expect(page.getByText(/Respuesta del cofre: 2/)).toBeVisible();
 
   await page.getByRole('link', { name: /Todas las cartas/ }).click();
   await expect(page).toHaveURL(/\/admin$/);

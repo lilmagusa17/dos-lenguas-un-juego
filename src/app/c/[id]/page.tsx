@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 const PUBLIC_COLUMNS = 'id, level, kind, word, show_word, youtube_id, start_s, end_s';
-const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, answer`;
+const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, answer, illustration`;
 
 export default async function CardPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

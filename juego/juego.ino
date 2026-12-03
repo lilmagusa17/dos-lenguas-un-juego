@@ -1,7 +1,7 @@
 /*
   ============================================================
    DOS LENGUAS, UN JUEGO  ·  Cofre del tesoro  ·  Arduino Mega
-   v2.1 — niveles + mini-retos (cartas-pista)
+   v2.2 — 1 solo servo (cofre) · 3 cartas-pista por nivel · 10 casillas
    Pines = "Esquemático del cofre del tesoro" (v2 · teclado 4x4)
   ============================================================
    N1 Playa  : letras   (juez: ADULTO -> valida la letra que traza el niño)
@@ -9,15 +9,19 @@
    N3 Cueva  : acciones (juez: NIÑO   -> aprueba la seña del adulto)
 
    Flujo:
-   1. Cada nivel: el juez pulsa ✓ por cada carta lograda (✗ = otra vez).
-   2. Al completar el nivel se enciende su LED, se abre su caja y la
-      pantalla dice qué carta-pista sacar (P-11 … P-38, elegida al azar).
+   1. Cada nivel tiene 10 casillas en el tablero: el juez pulsa ✓ por
+      cada carta lograda (= avanzan una casilla). ✗ = otra vez.
+   2. Al completar el nivel se enciende su LED y la pantalla dice qué
+      carta-pista sacar del mazo de su color (PISTA 1–3, al azar).
+      Las cajas NO tienen servo: las cartas-pista quedan sobre la mesa.
    3. El mini-reto de esa pista da un número (1–9) = dígito del código.
    4. Tras el N3 se escribe el código de 3 dígitos en el teclado.
-      Si es correcto, se abre el cofre. Si no, la pantalla y el LED
+      Si es correcto, el ÚNICO servo abre el cofre. Si no, la pantalla y el LED
       dicen QUÉ nivel revisar.
 
-   Pantalla inicial: sostener ✓ 3 s = PRUEBA DE HARDWARE.
+   Pantalla inicial: sostener ✓ 3 s = PRUEBA DE HARDWARE. Al final:
+     ✓ ✓ (doble clic) = MODO DEMO (3 casillas por nivel, arranca ya)
+     ✗               = salir de la prueba (vuelve al inicio, juego normal)
    Teclado:  1–9 dígitos · * borrar · # confirmar
              A = repetir instrucciones · B = ver pistas (en el código)
              D D D (3 veces seguidas) = MODO ADULTO: abre todo y reinicia
@@ -43,7 +47,7 @@
 // ================== PINES (según el esquemático) ==================
 const uint8_t PIN_BTN_OK   = 2;                // botón verde ✓ (COM-NO, a GND)
 const uint8_t PIN_BTN_NO   = 3;                // botón rojo  ✗ (COM-NO, a GND)
-const uint8_t PIN_SERVO[4] = {4, 7, 8, 9};     // caja 1, caja 2, caja 3, cofre
+const uint8_t PIN_SERVO    = 9;                // servo del COFRE (único servo)
 const uint8_t PIN_VIBRA    = 6;                // 1kΩ -> base del 2N2222 (PWM)
 const uint8_t PIN_BUZZER   = 10;
 const uint8_t PIN_LED[3]   = {11, 12, 13};     // LED nivel 1, 2, 3 (con 220Ω)
@@ -56,39 +60,37 @@ byte pinCols[4]  = {30, 32, 34, 36};           // cinta 5–8 (C1–C4)
 LiquidCrystal_I2C lcd(0x27, 16, 2);            // si no muestra nada, prueba 0x3F
 
 // ================== AJUSTES DEL JUEGO ==================
-const uint8_t CARTAS_POR_NIVEL[3] = {5, 5, 5}; // aciertos para pasar cada nivel (máx 8)
+const uint8_t CARTAS_POR_NIVEL[3] = {10, 10, 10}; // = casillas del tablero por nivel (máx 16)
+const uint8_t CASILLAS_DEMO = 3;               // MODO DEMO: aciertos por nivel (presentación)
+const uint16_t DOBLE_CLIC_MS = 600;            // tiempo máx entre los 2 clics verdes
 const uint8_t SERVO_CERRADO = 0;               // 0° al encender (paso 8 del montaje)
 const uint8_t SERVO_ABIERTO = 90;
-const uint8_t COFRE = 3;                       // índice del servo del cofre
 const uint8_t VIBRA_PWM = 150;                 // ~3 V promedio para el motor de 3 V
 const bool    SONIDO_ACTIVO = true;            // el sonido es extra: el niño no lo oye
 
 // ================== CARTAS-PISTA (mini-retos) ==================
-// Índice 0..7  ->  P-n1 … P-n8   (ej. nivel 2, índice 3 = P-24)
-const uint8_t PISTAS_POR_NIVEL = 8;
+// Índice 0..2  ->  PISTA 1..3 (número pequeño en la esquina de la carta)
+// IDs de la app: p-11..p-13, p-21..p-23, p-31..p-33
+const uint8_t PISTAS_POR_NIVEL = 3;
 
 const uint8_t RESPUESTA[3][PISTAS_POR_NIVEL] = {
-  // N1 · el adulto DELETREA el nombre -> el niño lo escribe y cuenta letras
-  {3, 4, 5, 6, 7, 9, 4, 8},
-  // N2 · el adulto hace la SEÑA de la palabra -> el niño la escribe y cuenta letras
-  {3, 4, 5, 6, 7, 8, 4, 7},
-  // N3 · el adulto lee y SEÑA la oración -> el niño muestra el número con los dedos
-  {1, 2, 3, 4, 5, 6, 7, 9}
+  {3, 4, 5},  // N1 Playa  · el adulto DELETREA el nombre -> el niño cuenta letras
+  {3, 4, 5},  // N2 Jungla · miran el dibujo y arman la palabra -> cuentan letras
+  {2, 3, 4}   // N3 Cueva  · el adulto SEÑA la oración -> el niño muestra el número
 };
 
 // Solo para el Monitor Serie (pruebas del equipo). No se muestra en la LCD.
 const char* const PISTA_TEXTO[3][PISTAS_POR_NIVEL] = {
-  {"ANA", "LUIS", "PEDRO", "CAMILO", "MANUELA", "VALENTINA", "JUAN", "GABRIELA"},
-  {"PEZ", "GATO", "PERRO", "MALETA", "CABALLO", "ELEFANTE", "LEON", "FAMILIA"},
-  {"Un elefante llora", "Dos perros corren", "Ana busca tres lapices",
-   "Cuatro patos caminan", "Luis necesita cinco cuadernos", "Seis ratones comen",
-   "Papa busca siete sillas", "Nueve ovejas descansan"}
+  {"ANA", "LUIS", "SOFIA"},
+  {"SOL", "CASA", "PERRO"},
+  {"Luis ve dos casas", "Ana tiene tres perros", "Sofia dibuja cuatro soles"}
 };
 
 // ================== TEXTOS LCD (16x2) ==================
 // Códigos especiales:  ~ = ñ   @ = ✓   & = ✗   $ = corazón
 const char* const NIVEL_NOMBRE[3] = {"Playa", "Jungla", "Cueva"};
 const char* const NIVEL_TEMA[3]   = {"Letras", "Palabras", "Acciones"};
+const char* const NIVEL_COLOR[3]  = {"naranja", "verde", "morado"};  // color del mazo de pistas
 
 const char* const INSTR[3][3][2] = {
   { {"Adulto: escanea", "QR y haz letra"},
@@ -106,7 +108,7 @@ const char* const RETO[3][3][2] = {
   { {"Adulto: deletrea","el nombre"},
     {"Ni~o: escribe y", "cuenta letras"},
     {"Ese numero es",   "su clave! @"} },
-  { {"Adulto: se~a la", "palabra"},
+  { {"Miren el dibujo", "y hagan la se~a"},
     {"Ni~o: escribela", "y cuenta letras"},
     {"Ese numero es",   "su clave! @"} },
   { {"Adulto: lee y",   "se~a la oracion"},
@@ -122,7 +124,7 @@ char teclas[4][4] = {
   {'*', '0', '#', 'D'}
 };
 Keypad teclado = Keypad(makeKeymap(teclas), pinFilas, pinCols, 4, 4);
-Servo servos[4];
+Servo servoCofre;
 
 // Caracteres personalizados
 enum { CH_OK = 0, CH_NO, CH_LLENO, CH_VACIO, CH_ENYE, CH_CORAZON };
@@ -138,9 +140,14 @@ uint8_t pistaElegida[3];   // índice 0..7 de la pista de cada nivel
 uint8_t codigo[3];         // respuesta = dígito de cada nivel
 bool abortar = false;      // lo activa el modo adulto para reiniciar
 bool enModoAdulto = false;
+bool modoDemo = false;     // se activa con ✓✓ al final de la prueba de hardware
 uint8_t contadorD = 0;
 
 enum Entrada : uint8_t { NADA, BTN_OK, BTN_NO, TECLA };
+
+// OJO: ninguna función puede ir antes de este enum. El IDE de Arduino inserta
+// los prototipos automáticos justo antes de la PRIMERA función del archivo.
+uint8_t casillas(uint8_t n) { return modoDemo ? CASILLAS_DEMO : CARTAS_POR_NIVEL[n]; }
 
 // ============================================================
 //                       UTILIDADES
@@ -164,11 +171,11 @@ void pantalla(const char* l1, const char* l2) {
 }
 
 // Mueve y suelta el servo (ahorra corriente de la fuente y evita temblor)
-void moverServo(uint8_t i, uint8_t angulo) {
-  servos[i].write(angulo);
-  servos[i].attach(PIN_SERVO[i]);
+void moverServo(uint8_t angulo) {
+  servoCofre.write(angulo);
+  servoCofre.attach(PIN_SERVO);
   delay(600);
-  servos[i].detach();
+  servoCofre.detach();
 }
 
 void vibrar(uint8_t pulsos, uint16_t ms) {
@@ -259,20 +266,19 @@ void mostrarPaginas(const char* const pags[][2], uint8_t n) {
 // ============================================================
 //                    PRUEBA DE HARDWARE
 // ============================================================
-void pruebaHardware() {
-  char l2[17];
+// Al final de la prueba:  ✓ ✓ (doble clic) = MODO DEMO  ·  ✗ = salir (juego normal)
+// Devuelve true si eligieron el modo demo.
+bool pruebaHardware() {
+  char l1[17];
   Serial.println(F("PRUEBA DE HARDWARE"));
 
   pantalla("Prueba:", "LEDs");
   for (uint8_t i = 0; i < 3; i++) { digitalWrite(PIN_LED[i], HIGH); delay(500); digitalWrite(PIN_LED[i], LOW); }
 
-  const char* const nombres[4] = {"Servo caja 1", "Servo caja 2", "Servo caja 3", "Servo cofre"};
-  for (uint8_t i = 0; i < 4; i++) {
-    pantalla("Prueba:", nombres[i]);
-    moverServo(i, SERVO_ABIERTO);
-    delay(300);
-    moverServo(i, SERVO_CERRADO);
-  }
+  pantalla("Prueba:", "Servo cofre");
+  moverServo(SERVO_ABIERTO);
+  delay(300);
+  moverServo(SERVO_CERRADO);
 
   pantalla("Prueba:", "Buzzer");
   tone(PIN_BUZZER, 1000, 400); delay(500);   // suena aunque SONIDO_ACTIVO sea false
@@ -280,15 +286,36 @@ void pruebaHardware() {
   pantalla("Prueba:", "Vibracion");
   vibrar(2, 400);
 
-  pantalla("Teclas y botones", "Sale con @");
+  // Línea 1: lo que se pulsó · Línea 2: opciones de salida (siempre visibles)
+  pantalla("Pulsa teclas...", "@@ demo  & salir");
+  uint8_t verdes = 0;
+  unsigned long tVerde = 0;
   while (true) {
-    if (flanco(0)) break;
-    if (flanco(1)) { snprintf(l2, sizeof l2, "Boton rojo"); pantalla("Teclas y botones", l2); }
+    if (flanco(0)) {
+      verdes++;
+      tVerde = millis();
+      if (verdes >= 2) break;                       // doble clic verde -> demo
+    }
+    if (verdes == 1 && millis() - tVerde > DOBLE_CLIC_MS) {
+      verdes = 0;                                   // fue un solo clic: solo lo muestra
+      pantalla("Boton verde OK", "@@ demo  & salir");
+    }
+    if (flanco(1)) {                                // rojo -> salir al inicio normal
+      pantalla("Prueba lista", "Juego normal");
+      delay(800);
+      return false;
+    }
     char k = teclado.getKey();
-    if (k) { snprintf(l2, sizeof l2, "Tecla: %c", k); pantalla("Teclas y botones", l2); }
+    if (k) { snprintf(l1, sizeof l1, "Tecla: %c", k); pantalla(l1, "@@ demo  & salir"); }
   }
-  pantalla("Prueba lista", "");
-  delay(800);
+
+  char l2[17];
+  snprintf(l2, sizeof l2, "%u casillas/nivel", CASILLAS_DEMO);
+  pantalla("   MODO DEMO", l2);
+  Serial.println(F("MODO DEMO"));
+  vibrar(1, 200);
+  delay(1500);
+  return true;
 }
 
 // ============================================================
@@ -296,22 +323,26 @@ void pruebaHardware() {
 // ============================================================
 void dibujarNivel(uint8_t n, uint8_t hechas) {
   char buf[17];
-  uint8_t total = CARTAS_POR_NIVEL[n];
+  uint8_t total = casillas(n);
   lcd.clear();
   lcd.setCursor(0, 0);
-  snprintf(buf, sizeof buf, "N%u %-8s %u/%u", n + 1, NIVEL_NOMBRE[n], hechas, total);
+  snprintf(buf, sizeof buf, "N%u %-7s %2u/%u", n + 1, NIVEL_NOMBRE[n], hechas, total);  // 16 chars con 10/10
   lcd.print(buf);
-  // Barra de progreso visual (para el niño): ■ ■ □ □ □
-  uint8_t ancho = total * 2 - 1;
+  // Barra de progreso visual (para el niño) = casillas del tablero: ■■■□□□□□□□
+  // Con hasta 8 casillas deja espacios entre cuadros; con más (máx 16) van juntos.
+  bool espaciado = total <= 8;
+  uint8_t ancho = espaciado ? total * 2 - 1 : total;
   lcd.setCursor((16 - ancho) / 2, 1);
   for (uint8_t i = 0; i < total; i++) {
     lcd.write((uint8_t)(i < hechas ? CH_LLENO : CH_VACIO));
-    if (i < total - 1) lcd.print(' ');
+    if (espaciado && i < total - 1) lcd.print(' ');
   }
 }
 
 // Espera ✓: toque corto = jugar, sostenido 3 s = prueba de hardware
+// (al final de la prueba: ✓✓ = arranca en MODO DEMO · ✗ = vuelve al inicio)
 void bienvenida() {
+  modoDemo = false;                  // cada juego nuevo arranca normal
   while (true) {
     ledsApagados();
     pantalla("  Dos lenguas,", "  un juego! $");
@@ -333,7 +364,7 @@ void bienvenida() {
     flanco(0);                       // sincroniza el antirrebote con el botón suelto
 
     if (!largo) break;
-    pruebaHardware();
+    if (pruebaHardware()) { modoDemo = true; break; }   // demo: arranca de una
   }
   randomSeed(analogRead(PIN_SEMILLA) ^ micros());  // azar con el tiempo humano
 }
@@ -355,7 +386,7 @@ void jugarNivel(uint8_t n) {
   uint8_t hechas = 0;
   char k;
   dibujarNivel(n, hechas);
-  while (hechas < CARTAS_POR_NIVEL[n]) {
+  while (hechas < casillas(n)) {
     Entrada e = leer(k);
     if (abortar) return;
 
@@ -380,35 +411,34 @@ void jugarNivel(uint8_t n) {
   digitalWrite(PIN_LED[n], HIGH);  // nivel superado: LED fijo
 }
 
-void abrirCajaYPista(uint8_t n) {
+// Las cajas no tienen servo: la LCD dice qué carta sacar del mazo del color del nivel.
+// La carta queda sobre la mesa para recordar el dígito hasta escribir el código.
+void sacarPista(uint8_t n) {
   char l1[17], l2[17];
 
   pistaElegida[n] = random(PISTAS_POR_NIVEL);
   codigo[n] = RESPUESTA[n][pistaElegida[n]];
 
   Serial.print(F("Nivel ")); Serial.print(n + 1);
-  Serial.print(F(" -> P-")); Serial.print(n + 1); Serial.print(pistaElegida[n] + 1);
-  Serial.print(F(" \"")); Serial.print(PISTA_TEXTO[n][pistaElegida[n]]);
+  Serial.print(F(" -> PISTA ")); Serial.print(pistaElegida[n] + 1);
+  Serial.print(F(" (p-")); Serial.print(n + 1); Serial.print(pistaElegida[n] + 1);
+  Serial.print(F(") \"")); Serial.print(PISTA_TEXTO[n][pistaElegida[n]]);
   Serial.print(F("\" = ")); Serial.println(codigo[n]);
 
   snprintf(l1, sizeof l1, "Nivel %u logrado!", n + 1);
-  pantalla(l1, "  Abriendo caja");
-  vibrar(1, 700);
+  pantalla(l1, "   @ @ @");
+  vibrar(1, 700);                               // pulso largo = nivel logrado
   sonar(784, 150); sonar(988, 150); sonar(1319, 250);
-  moverServo(n, SERVO_ABIERTO);
+  delay(800);
 
-  snprintf(l2, sizeof l2, "la pista P-%u%u", n + 1, pistaElegida[n] + 1);
-  pantalla("Saquen de caja", l2);
+  snprintf(l1, sizeof l1, "Mazo %s:", NIVEL_COLOR[n]);
+  snprintf(l2, sizeof l2, "saquen PISTA %u", pistaElegida[n] + 1);
+  pantalla(l1, l2);
+  parpadearLed(n, 3, true);
   esperarOK();
   if (abortar) return;
 
   mostrarPaginas(RETO[n], 3);
-  if (abortar) return;
-
-  pantalla("Guarden la", "carta pista @");
-  esperarOK();
-  if (abortar) return;
-  moverServo(n, SERVO_CERRADO);
 }
 
 // ============================================================
@@ -427,7 +457,7 @@ void dibujarCodigo(const uint8_t* d, uint8_t len) {
 
 void mostrarPistas() {
   char l2[17];
-  snprintf(l2, sizeof l2, "P-1%u P-2%u P-3%u",
+  snprintf(l2, sizeof l2, "N1:%u  N2:%u  N3:%u",
            pistaElegida[0] + 1, pistaElegida[1] + 1, pistaElegida[2] + 1);
   pantalla("Sus pistas:", l2);
   delay(2500);
@@ -459,7 +489,7 @@ bool verificar(const uint8_t* d) {
 
   for (uint8_t i = 0; i < 3; i++) {
     if (ok[i]) continue;
-    snprintf(l1, sizeof l1, "Pista P-%u%u", i + 1, pistaElegida[i] + 1);
+    snprintf(l1, sizeof l1, "N%u: PISTA %u", i + 1, pistaElegida[i] + 1);
     pantalla(l1, "Repitan el reto");
     parpadearLed(i, 4, true);
     delay(1500);
@@ -508,7 +538,7 @@ void ingresarCodigo() {
 void celebrar() {
   pantalla("   TESORO", "  ABIERTO! $ $");
   Serial.println(F("Cofre abierto"));
-  moverServo(COFRE, SERVO_ABIERTO);
+  moverServo(SERVO_ABIERTO);
   sonar(523, 150); sonar(659, 150); sonar(784, 150); sonar(1047, 400);
   for (uint8_t r = 0; r < 6; r++) {
     for (uint8_t i = 0; i < 3; i++) { digitalWrite(PIN_LED[i], HIGH); delay(120); }
@@ -520,7 +550,7 @@ void celebrar() {
   pantalla("Nuevo juego:", "cierren y @");
   esperarOK();
   if (abortar) return;
-  moverServo(COFRE, SERVO_CERRADO);
+  moverServo(SERVO_CERRADO);
   ledsApagados();
 }
 
@@ -528,12 +558,12 @@ void modoAdulto() {
   enModoAdulto = true;
   abortar = true;
   Serial.println(F("MODO ADULTO"));
-  for (uint8_t i = 0; i < 4; i++) moverServo(i, SERVO_ABIERTO);
-  pantalla("Modo adulto:", "todo abierto");
+  moverServo(SERVO_ABIERTO);
+  pantalla("Modo adulto:", "cofre abierto");
   delay(1500);
-  pantalla("Cierren todo", "y pulsen @");
+  pantalla("Cierren el cofre", "y pulsen @");
   esperarOK();
-  for (uint8_t i = 0; i < 4; i++) moverServo(i, SERVO_CERRADO);
+  moverServo(SERVO_CERRADO);
   ledsApagados();
   enModoAdulto = false;
 }
@@ -551,7 +581,7 @@ void setup() {
   analogWrite(PIN_VIBRA, 0);
   for (uint8_t i = 0; i < 3; i++) pinMode(PIN_LED[i], OUTPUT);
 
-  for (uint8_t i = 0; i < 4; i++) moverServo(i, SERVO_CERRADO);  // todo a 0°
+  moverServo(SERVO_CERRADO);  // cofre cerrado (0°) al encender
 
   lcd.init();
   lcd.backlight();
@@ -571,7 +601,7 @@ void loop() {
   for (uint8_t n = 0; n < 3; n++) {
     introNivel(n);        if (abortar) return;
     jugarNivel(n);        if (abortar) return;
-    abrirCajaYPista(n);   if (abortar) return;
+    sacarPista(n);        if (abortar) return;
   }
 
   ingresarCodigo();       if (abortar) return;
