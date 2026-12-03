@@ -83,8 +83,8 @@ const uint8_t RESPUESTA[3][PISTAS_POR_NIVEL] = {
 // Solo para el Monitor Serie (pruebas del equipo). No se muestra en la LCD.
 const char* const PISTA_TEXTO[3][PISTAS_POR_NIVEL] = {
   {"ANA", "LUIS", "SOFIA"},
-  {"SOL", "CASA", "PERRO"},
-  {"Luis ve dos casas", "Ana tiene tres perros", "Sofia dibuja cuatro soles"}
+  {"PEZ", "GATO", "PERRO"},
+  {"Luis busca dos gatos", "Ana ayuda a tres mujeres", "Sofia camina con cuatro perros"}
 };
 
 // ================== TEXTOS LCD (16x2) ==================
