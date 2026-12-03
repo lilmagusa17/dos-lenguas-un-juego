@@ -7,7 +7,7 @@ Un juego de mesa cooperativo donde un **niño sordo** aprende español escrito y
 Esta app es el "diccionario vivo": cada carta impresa trae un QR que, al
 escanearlo con la cámara del celular, abre el video de su seña.
 
-**Producción:** <https://dos-lenguas-un-juego.vercel.app>
+**Producción:** <https://dos-lenguas.vercel.app> (alias corto, el que se teclea en el celular; <https://dos-lenguas-un-juego.vercel.app> sigue sirviendo lo mismo)
 
 ## Cómo funciona
 
